@@ -1,0 +1,4577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ГрадЪ — От Древней Руси до Современности</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
+
+  :root {
+    --bg-hud: rgba(17, 24, 39, 0.86);
+    --bg-hud-soft: rgba(31, 41, 55, 0.88);
+    --border-hud: rgba(255, 255, 255, 0.14);
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --accent: #38bdf8;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #c084fc;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1e3a5f;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--text-main);
+    touch-action: none;
+  }
+
+  body.orient-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #020617;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  #app.orient-portrait {
+    width: min(100vw, 430px);
+    height: 100dvh;
+    border-left: 1px solid rgba(255,255,255,0.12);
+    border-right: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+  }
+  #app.orient-landscape {
+    width: 100vw;
+    height: min(100dvh, 56.25vw);
+    border-top: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+  }
+
+  #gameCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: grab;
+  }
+  #gameCanvas:active { cursor: grabbing; }
+  #gameCanvas.mode-build { cursor: crosshair; }
+  #gameCanvas.mode-bulldoze { cursor: not-allowed; }
+
+  /* Top HUD */
+  .top-hud {
+    position: absolute;
+    top: calc(8px + var(--safe-top));
+    left: 8px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .hud-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    pointer-events: auto;
+  }
+
+  .stats-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    background: var(--bg-hud);
+    border: 1px solid var(--border-hud);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px;
+    padding: 5px 8px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .stats-strip::-webkit-scrollbar { display: none; }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .stat-pill.cash { color: #86efac; }
+  .stat-pill.cash.neg { color: #fca5a5; }
+  .stat-pill.pop { color: #bfdbfe; }
+  .stat-pill.power { color: #fde047; }
+  .stat-pill.power.warn { color: #fca5a5; background: rgba(239, 68, 68, 0.2); }
+  .stat-pill.water { color: #7dd3fc; }
+  .stat-pill.water.warn { color: #fca5a5; background: rgba(239, 68, 68, 0.2); }
+  .stat-pill.happy { color: #f9a8d4; }
+  .stat-pill.income { font-size: 10px; font-weight: 600; color: var(--text-muted); margin-left: -2px; }
+
+  .stat-divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+  }
+
+  .actions-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .hud-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hud);
+    background: var(--bg-hud);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .hud-btn:active { transform: scale(0.92); }
+  .hud-btn.active {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  .hud-btn.date-pill {
+    position: relative;
+    font-size: 11px;
+    color: #e5e7eb;
+    padding: 0 10px;
+    cursor: default;
+    overflow: hidden;
+  }
+  .date-prog-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: #38bdf8;
+    width: 0%;
+    transition: width 0.25s linear;
+  }
+  .hud-btn.era-pill {
+    font-size: 11px;
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.38);
+    background: rgba(120, 53, 15, 0.55);
+    padding: 0 10px;
+    cursor: default;
+  }
+
+  /* Left RCI Demand Bars */
+  .rci-widget {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-hud);
+    border: 1px solid var(--border-hud);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--shadow);
+    z-index: 15;
+  }
+  .rci-title {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .rci-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 62px;
+  }
+  .rci-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    height: 100%;
+  }
+  .rci-track {
+    width: 10px;
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 5px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    position: relative;
+  }
+  .rci-fill {
+    width: 100%;
+    border-radius: 5px;
+    transition: height 0.4s ease;
+  }
+  .rci-fill.r { background: linear-gradient(180deg, #4ade80, #16a34a); }
+  .rci-fill.c { background: linear-gradient(180deg, #60a5fa, #2563eb); }
+  .rci-fill.i { background: linear-gradient(180deg, #fbbf24, #d97706); }
+  .rci-lbl {
+    font-size: 9px;
+    font-weight: 800;
+  }
+  .rci-lbl.r { color: #4ade80; }
+  .rci-lbl.c { color: #60a5fa; }
+  .rci-lbl.i { color: #fbbf24; }
+
+  /* Right floating zoom controls */
+  .side-controls {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+  .side-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hud);
+    background: var(--bg-hud);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .side-btn:active { transform: scale(0.92); }
+  .side-btn.active {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: var(--accent);
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: absolute;
+    top: calc(92px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .toast {
+    background: rgba(17, 24, 39, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    animation: toastIn 0.22s ease, toastOut 0.25s ease 2.1s forwards;
+    white-space: nowrap;
+  }
+  .toast.warn { border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+  .toast.ok { border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+
+  /* Tile Inspector Card */
+  .inspector-card {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(108px + var(--safe-bottom));
+    width: min(92vw, 340px);
+    background: var(--bg-hud);
+    border: 1px solid var(--border-hud);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    z-index: 25;
+    display: none;
+  }
+  .inspector-card.open { display: block; animation: popUp 0.18s ease; }
+  @keyframes popUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .insp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .insp-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .insp-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hud);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .insp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .insp-stat {
+    background: rgba(255, 255, 255, 0.06);
+    padding: 5px 8px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .insp-stat span:first-child { color: var(--text-muted); font-size: 11px; }
+  .insp-stat span:last-child { font-weight: 700; }
+  .insp-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .insp-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .insp-btn.upgrade { background: #0284c7; color: #fff; }
+  .insp-btn.upgrade:disabled { opacity: 0.4; cursor: not-allowed; }
+  .insp-btn.demolish { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; }
+
+  /* Bottom Build Dock */
+  .bottom-dock {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .cat-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+    justify-content: center;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hud);
+    background: var(--bg-hud);
+    backdrop-filter: blur(10px);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  .cat-tab.active {
+    background: var(--accent);
+    color: #082f49;
+    border-color: transparent;
+  }
+
+  .tools-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg-hud);
+    border: 1px solid var(--border-hud);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 7px;
+    box-shadow: var(--shadow);
+    pointer-events: auto;
+    justify-content: flex-start;
+  }
+  .tools-bar::-webkit-scrollbar { display: none; }
+  @media (min-width: 640px) {
+    .tools-bar { justify-content: center; }
+  }
+
+  .tool-btn {
+    min-width: 68px;
+    flex-shrink: 0;
+    padding: 6px 8px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .tool-btn:active { transform: scale(0.93); }
+  .tool-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+  }
+  .tool-btn .t-ico { font-size: 20px; line-height: 1.1; }
+  .tool-btn .t-name { font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .tool-btn .t-cost { font-size: 9px; font-weight: 600; color: #86efac; }
+  .tool-btn .t-cost.free { color: var(--text-muted); }
+  .tool-btn.locked { opacity: 0.52; filter: grayscale(0.5); }
+  .tool-btn .t-cost.lock { color: #fbbf24; }
+
+  .sub-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+    justify-content: center;
+    min-height: 0;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(15, 23, 42, 0.8);
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sub-tab.active {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    color: #fef08a;
+  }
+
+  .hud-btn.top-btn {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(120, 53, 15, 0.55);
+    color: #fef3c7;
+  }
+  .lb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px;
+  }
+  .lb-row.me {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+  .lb-rank { font-weight: 800; color: #fde047; text-align: center; }
+  .lb-name { font-weight: 700; color: #f8fafc; }
+  .lb-sub { font-size: 10px; color: #94a3b8; font-weight: 600; }
+  .lb-pop { font-weight: 800; color: #bfdbfe; white-space: nowrap; }
+  .lb-edu { font-size: 11px; color: #fde68a; white-space: nowrap; }
+
+  .hud-btn.tech-btn {
+    border-color: rgba(192, 132, 252, 0.45);
+    background: rgba(88, 28, 135, 0.55);
+    color: #f3e8ff;
+  }
+  .stat-pill.rp { color: #d8b4fe; }
+  .stat-pill.edu { color: #fde68a; }
+  .stat-pill.edu.low { color: #fca5a5; background: rgba(239, 68, 68, 0.18); }
+  .stat-pill.edu.high { color: #86efac; }
+  .stat-pill.heat { color: #fdba74; display: none; }
+  .stat-pill.heat.show { display: flex; }
+  .stat-pill.heat.cold { color: #7dd3fc; background: rgba(56, 189, 248, 0.25); animation: coldPulse 1.5s infinite; }
+  @keyframes coldPulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+
+  .tech-modal {
+    width: min(95vw, 560px);
+    max-height: 88dvh;
+  }
+  .tech-track {
+    margin-bottom: 12px;
+  }
+  .tech-track-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #c4b5fd;
+    margin-bottom: 6px;
+  }
+  .tech-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .tech-node {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    text-align: left;
+    color: #e2e8f0;
+  }
+  .tech-node:active { transform: scale(0.96); }
+  .tech-node.done {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.55);
+  }
+  .tech-node.avail {
+    background: rgba(139, 92, 246, 0.18);
+    border-color: rgba(192, 132, 252, 0.65);
+  }
+  .tech-node.locked { opacity: 0.48; cursor: not-allowed; }
+  .tn-head { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; }
+  .tn-desc { font-size: 10px; color: #94a3b8; line-height: 1.25; }
+  .tn-cost { font-size: 10px; font-weight: 700; color: #d8b4fe; margin-top: auto; }
+  .tech-node.done .tn-cost { color: #86efac; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(94vw, 420px);
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .modal h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .modal p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    margin-bottom: 12px;
+  }
+  .modal-section {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .modal-section h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #93c5fd;
+  }
+  .modal-section ol {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.5;
+  }
+  .modal-btns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .m-btn {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hud);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .m-btn.primary { background: #0284c7; border-color: transparent; }
+  .m-btn.danger { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+  .m-btn.full { grid-column: 1 / -1; }
+  .m-btn:active { transform: scale(0.97); }
+  .city-name-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hud);
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    margin-bottom: 8px;
+  }
+
+  /* Alert Banner */
+  .alert-banner {
+    position: absolute;
+    top: calc(88px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(153, 27, 27, 0.92);
+    border: 1px solid rgba(248, 113, 113, 0.75);
+    color: #fee2e2;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+    z-index: 28;
+    display: none;
+    cursor: pointer;
+    white-space: nowrap;
+    animation: alertPulse 1.4s ease-in-out infinite;
+  }
+  .alert-banner.show { display: block; }
+  @keyframes alertPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.03); } }
+
+  .diff-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .diff-btn {
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hud);
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .diff-btn.active {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    color: #fef08a;
+  }
+  .tax-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+  .tax-row input[type=range] {
+    flex: 1;
+    accent-color: #38bdf8;
+  }
+  .insp-btn.extinguish { background: #ea580c; color: #fff; }
+
+  /* Overlay badge */
+  .overlay-tag {
+    position: absolute;
+    top: calc(88px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--accent);
+    color: #bae6fd;
+    z-index: 16;
+    display: none;
+    pointer-events: none;
+  }
+  .overlay-tag.show { display: block; }
+  /* --- Auto-scaling Fluid Responsive Buttons & Controls --- */
+  :root {
+    --btn-h: clamp(26px, 4.4vmin, 36px);
+    --btn-fs: clamp(10px, 1.9vmin, 13px);
+    --btn-pad: clamp(5px, 1.3vmin, 10px);
+    --stat-fs: clamp(10px, 1.9vmin, 12.5px);
+    --tool-w: clamp(52px, 11.5vw, 76px);
+    --tool-ico: clamp(15px, 3.4vmin, 22px);
+    --tool-fs: clamp(8.5px, 1.55vmin, 10.5px);
+    --side-sz: clamp(29px, 5.2vmin, 40px);
+    --tab-fs: clamp(9.5px, 1.65vmin, 11.5px);
+  }
+
+  .hud-btn {
+    height: var(--btn-h);
+    min-width: var(--btn-h);
+    padding: 0 var(--btn-pad);
+    font-size: var(--btn-fs);
+    border-radius: clamp(8px, 1.6vmin, 11px);
+  }
+  .hud-btn.era-pill,
+  .hud-btn.date-pill {
+    font-size: clamp(9.5px, 1.75vmin, 11.5px);
+    padding: 0 clamp(6px, 1.4vmin, 11px);
+  }
+  .stat-pill {
+    font-size: var(--stat-fs);
+    padding: 2px clamp(3px, 0.9vmin, 6px);
+    gap: clamp(2px, 0.6vmin, 4px);
+  }
+  .stat-pill.income { font-size: clamp(8.5px, 1.45vmin, 10.5px); }
+  .stat-divider { height: clamp(11px, 2.2vmin, 16px); }
+
+  .side-btn {
+    width: var(--side-sz);
+    height: var(--side-sz);
+    font-size: clamp(13px, 2.6vmin, 17px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .rci-widget {
+    padding: clamp(5px, 1.1vmin, 8px) clamp(4px, 0.9vmin, 6px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .rci-bars { height: clamp(40px, 9vmin, 64px); }
+  .rci-track { width: clamp(7px, 1.5vmin, 10px); }
+
+  .cat-tab {
+    padding: clamp(3.5px, 0.8vmin, 5.5px) clamp(8px, 1.8vmin, 12px);
+    font-size: var(--tab-fs);
+  }
+  .sub-tab {
+    padding: clamp(2px, 0.55vmin, 3.5px) clamp(6px, 1.5vmin, 10px);
+    font-size: clamp(8.5px, 1.45vmin, 10.5px);
+  }
+  .tools-bar {
+    padding: clamp(4px, 1vmin, 7px);
+    gap: clamp(4px, 0.9vmin, 6px);
+    border-radius: clamp(12px, 2.4vmin, 16px);
+  }
+  .tool-btn {
+    min-width: var(--tool-w);
+    padding: clamp(4px, 0.9vmin, 6px) clamp(4px, 1vmin, 8px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .tool-btn .t-ico { font-size: var(--tool-ico); }
+  .tool-btn .t-name { font-size: var(--tool-fs); }
+  .tool-btn .t-cost { font-size: clamp(8px, 1.35vmin, 9.5px); }
+
+  .insp-btn, .m-btn {
+    font-size: clamp(10.5px, 1.85vmin, 12.5px);
+    padding: clamp(6px, 1.3vmin, 10px) clamp(8px, 1.6vmin, 12px);
+  }
+
+  /* Compact layout for narrow portrait phones */
+  @media (max-width: 440px) {
+    .top-hud { left: 5px; right: 5px; top: calc(5px + var(--safe-top)); gap: 4px; }
+    .stats-strip { padding: 3px 5px; border-radius: 10px; }
+    .actions-strip { gap: 3px; }
+    .bottom-dock { left: 5px; right: 5px; bottom: calc(5px + var(--safe-bottom)); gap: 4px; }
+    .inspector-card { bottom: calc(96px + var(--safe-bottom)); width: 94vw; padding: 10px; }
+    .rci-widget { left: 5px; }
+    .side-controls { right: 5px; gap: 4px; }
+  }
+
+  /* Compact layout for short landscape phones */
+  @media (max-height: 480px) {
+    .top-hud { top: calc(4px + var(--safe-top)); gap: 3px; }
+    .bottom-dock { bottom: calc(4px + var(--safe-bottom)); gap: 3px; }
+    .rci-bars { height: 38px; }
+    .inspector-card { bottom: calc(84px + var(--safe-bottom)); padding: 8px 10px; }
+    .tool-btn { min-width: clamp(50px, 8vw, 68px); padding: 3px 5px; }
+    .tool-btn .t-ico { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <div class="top-hud">
+    <div class="hud-row">
+      <div class="stats-strip">
+        <div class="stat-pill cash" id="uiCash">$5,000</div>
+        <div class="stat-pill income" id="uiIncome">(+$0)</div>
+        <div class="stat-divider"></div>
+        <div class="stat-pill pop" id="uiPop">👥 0</div>
+        <div class="stat-divider"></div>
+        <div class="stat-pill power" id="uiPower">⚡ 0/0</div>
+        <div class="stat-pill water" id="uiWater">💧 0/0</div>
+        <div class="stat-pill heat" id="uiHeat" title="Обогрев зимой">❄️ 0/0</div>
+        <div class="stat-divider"></div>
+        <div class="stat-pill happy" id="uiHappy">😊 80%</div>
+        <div class="stat-pill edu" id="uiEdu" title="Уровень образования: влияет на скорость науки и перехода эпох">🎓 30%</div>
+        <div class="stat-divider"></div>
+        <div class="stat-pill rp" id="uiRp">🧪 0</div>
+      </div>
+    </div>
+    <div class="hud-row">
+      <div class="actions-strip">
+        <button class="hud-btn era-pill" id="uiEra" type="button">I • Древняя Русь</button>
+        <div class="hud-btn date-pill" id="uiDate" title="1 час игры на 1× = 1 месяц"><span id="uiDateText">❄️ Янв 988 • 00:00</span><div class="date-prog-bar" id="uiDateProg"></div></div>
+        <button class="hud-btn" id="btnSpeed" type="button" title="Скорость">▶ 1×</button>
+        <button class="hud-btn" id="btnNight" type="button" title="День / Ночь">☀️</button>
+        <button class="hud-btn" id="btnOverlay" type="button" title="Слой карты">🗺</button>
+        <button class="hud-btn" id="btnMute" type="button" title="Звук">🔊</button>
+        <button class="hud-btn" id="btnOrient" type="button" title="Ориентация экрана">↻</button>
+      </div>
+      <div class="actions-strip">
+        <button class="hud-btn top-btn" id="btnBoard" type="button">🏆 Топ</button>
+        <button class="hud-btn tech-btn" id="btnTech" type="button">🧬 Древо</button>
+        <button class="hud-btn" id="btnMenu" type="button">⚙ TG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-banner" id="alertBanner"></div>
+  <div class="overlay-tag" id="overlayTag">Слой: Обычный</div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- Left RCI Demand -->
+  <div class="rci-widget" title="Спрос: Жильё / Коммерция / Заводы">
+    <div class="rci-title">Спрос</div>
+    <div class="rci-bars">
+      <div class="rci-col">
+        <div class="rci-track"><div class="rci-fill r" id="rciR" style="height:70%"></div></div>
+        <span class="rci-lbl r">Ж</span>
+      </div>
+      <div class="rci-col">
+        <div class="rci-track"><div class="rci-fill c" id="rciC" style="height:45%"></div></div>
+        <span class="rci-lbl c">К</span>
+      </div>
+      <div class="rci-col">
+        <div class="rci-track"><div class="rci-fill i" id="rciI" style="height:55%"></div></div>
+        <span class="rci-lbl i">П</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Zoom Controls -->
+  <div class="side-controls">
+    <button class="side-btn" id="btnZoomIn" type="button" title="Приблизить">＋</button>
+    <button class="side-btn" id="btnZoomOut" type="button" title="Отдалить">－</button>
+    <button class="side-btn" id="btnCenter" type="button" title="В центр">⌖</button>
+  </div>
+
+  <!-- Inspector Card -->
+  <div class="inspector-card" id="inspectorCard">
+    <div class="insp-head">
+      <div class="insp-title" id="inspTitle">🏠 Жилой дом</div>
+      <button class="insp-close" id="inspClose" type="button">✕</button>
+    </div>
+    <div class="insp-grid" id="inspGrid"></div>
+    <div class="insp-actions">
+      <button class="insp-btn upgrade" id="inspUpgrade" type="button">⬆ Улучшить</button>
+      <button class="insp-btn demolish" id="inspDemolish" type="button">🚜 Снести</button>
+    </div>
+  </div>
+
+  <!-- Bottom Dock -->
+  <div class="bottom-dock">
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="sub-tabs" id="subTabs"></div>
+    <div class="tools-bar" id="toolsBar"></div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div class="modal-backdrop" id="boardModal">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <h2 style="margin:0;">🏆 Крупнейшие города</h2>
+        <span class="modal-badge" id="lbRankBadge" style="margin:0;">Место #-</span>
+      </div>
+      <p style="margin-bottom:10px;font-size:12px;">Рейтинг поселений по численности жителей. Демо-соперники обновляются локально и готовы к подключению серверной базы.</p>
+      <div class="lb-list" id="lbList"></div>
+      <div class="modal-btns">
+        <button class="m-btn full primary" id="btnCloseBoard" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evolution / Tech Tree Modal -->
+  <div class="modal-backdrop" id="techModal">
+    <div class="modal tech-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <h2 style="margin:0;">🧬 Древо эволюции</h2>
+        <span class="modal-badge" id="techRpBadge" style="margin:0;">🧪 0 очков науки</span>
+      </div>
+      <p style="margin-bottom:10px;">Очки науки (RP) накапливаются каждый месяц (больше со <b>Школой</b> и <b>Университетом</b>). Исследования улучшают экономику, ресурсы и жизнь города.</p>
+      <div id="techTreeContent"></div>
+      <div class="modal-btns" style="margin-top:12px;">
+        <button class="m-btn full primary" id="btnCloseTech" type="button">Закрыть древо</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TG / Menu Modal -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal">
+      <h2 id="modalCityTitle">🏰 ГрадЪ — Летопись города</h2>
+      <div class="modal-badge" id="tgStatusBadge">🌐 Режим браузера (Telegram SDK готов)</div>
+      <p>Пройди путь от <b>Древней Руси (988 г.)</b> до современного мегаполиса на огромной карте <b>5024×5024</b> с эволюцией архитектуры, наукой, разведкой руды и сменой ориентации экрана (↻).</p>
+
+      <div class="modal-section">
+        <h3>Сложность и налоги</h3>
+        <div class="diff-row" id="diffRow">
+          <button class="diff-btn" data-diff="easy" type="button">🌱 Лёгкий</button>
+          <button class="diff-btn active" data-diff="normal" type="button">⚖️ Обычный</button>
+          <button class="diff-btn" data-diff="hard" type="button">🔥 Хардкор</button>
+        </div>
+        <div class="tax-row">
+          <span>Налоги:</span>
+          <input type="range" id="taxSlider" min="5" max="16" step="1" value="9">
+          <b id="taxVal">9%</b>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>Название города</h3>
+        <input class="city-name-input" id="cityNameInput" type="text" maxlength="24" placeholder="Мой Город">
+      </div>
+
+      <div class="modal-section">
+        <h3>Как запустить в Telegram</h3>
+        <ol>
+          <li>Размести этот <code>.html</code> файл на любом HTTPS-хостинге (GitHub Pages, Netlify или Vercel).</li>
+          <li>В <b>@BotFather</b> отправь <code>/newapp</code> (или <code>/mybots → Bot Settings → Menu Button</code>).</li>
+          <li>Укажи HTTPS-ссылку на файл — игра автоматически подключит тему, вибрацию (Haptic) и полный экран Telegram Mini App.</li>
+        </ol>
+      </div>
+
+      <div class="modal-btns">
+        <button class="m-btn primary" id="btnSave" type="button">💾 Сохранить</button>
+        <button class="m-btn" id="btnGrant" type="button">🎁 Грант +$1,000</button>
+        <button class="m-btn" id="btnExport" type="button">📋 Экспорт JSON</button>
+        <button class="m-btn danger" id="btnReset" type="button">🔄 Новый город</button>
+        <button class="m-btn full primary" id="btnCloseModal" type="button">Вернуться в игру</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // --- Telegram WebApp Integration (safe fallback) ---
+  const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  const inTelegram = !!(tg && tg.initData && tg.initData.length > 0);
+  if (tg) {
+    try {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#111827');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#1e3a5f');
+    } catch (e) {}
+  }
+
+  function haptic(type = 'light') {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'success' || type === 'warning' || type === 'error') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      }
+    } catch (e) {}
+  }
+
+  // --- Web Audio Synthesizer ---
+  let audioCtx = null;
+  let soundMuted = false;
+
+  function ensureAudio() {
+    if (soundMuted) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try { audioCtx = new AC(); } catch (e) {}
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, endFreq, dur, type = 'triangle', vol = 0.08) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function sfxBuild() { playTone(260, 440, 0.08, 'triangle', 0.08); }
+  function sfxRoad() { playTone(180, 240, 0.06, 'sine', 0.06); }
+  function sfxDemolish() { playTone(160, 60, 0.14, 'sawtooth', 0.06); }
+  function sfxLevelUp() {
+    playTone(523, 523, 0.08, 'sine', 0.06);
+    setTimeout(() => playTone(659, 659, 0.09, 'sine', 0.06), 70);
+    setTimeout(() => playTone(784, 784, 0.14, 'sine', 0.06), 140);
+  }
+  function sfxError() { playTone(150, 110, 0.14, 'square', 0.05); }
+
+  // --- Calm Seasonal Background Music Engine (Web Audio API) ---
+  const SEASON_TRACKS = {
+    spring: {
+      name: 'Весенний перезвон',
+      wave: 'sine',
+      tempoMs: 780,
+      pad: [174.61, 220.00, 261.63], // F major warm pad
+      notes: [349.23, 392.00, 440.00, 523.25, 440.00, 587.33, 523.25, 392.00]
+    },
+    summer: {
+      name: 'Тёплое лето',
+      wave: 'triangle',
+      tempoMs: 880,
+      pad: [196.00, 246.94, 293.66], // G major sunny pad
+      notes: [392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 440.00, 392.00]
+    },
+    autumn: {
+      name: 'Осенний ветер',
+      wave: 'sine',
+      tempoMs: 1020,
+      pad: [146.83, 174.61, 220.00], // D minor cozy pad
+      notes: [440.00, 392.00, 349.23, 329.63, 293.66, 349.23, 329.63, 261.63]
+    },
+    winter: {
+      name: 'Зимние звёзды',
+      wave: 'sine',
+      tempoMs: 1120,
+      pad: [130.81, 155.56, 196.00], // C minor crystalline pad
+      notes: [523.25, 622.25, 783.99, 698.46, 622.25, 587.33, 523.25, 392.00]
+    }
+  };
+
+  let musicTimer = null;
+  let musicStep = 0;
+  let currentMusicSeason = null;
+
+  function playMusicNote(freq, dur, wave, vol) {
+    const ctx = ensureAudio();
+    if (!ctx || soundMuted) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    } catch (e) {}
+  }
+
+  function startOrSwitchMusic(seasonId, notify = false) {
+    if (soundMuted) return;
+    if (!SEASON_TRACKS[seasonId]) seasonId = 'winter';
+    if (currentMusicSeason === seasonId && musicTimer) return;
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    currentMusicSeason = seasonId;
+    musicStep = 0;
+    const track = SEASON_TRACKS[seasonId];
+    if (notify) toast(`🎵 ${track.name}`, 'ok');
+
+    const tickMusic = () => {
+      if (soundMuted || !audioCtx || audioCtx.state !== 'running') return;
+      const note = track.notes[musicStep % track.notes.length];
+      playMusicNote(note, track.tempoMs / 1000 * 1.45, track.wave, 0.028);
+      if (musicStep % 4 === 0) {
+        for (const pFreq of track.pad) {
+          playMusicNote(pFreq, track.tempoMs / 1000 * 3.8, 'sine', 0.011);
+        }
+      }
+      musicStep++;
+    };
+
+    tickMusic();
+    musicTimer = setInterval(tickMusic, track.tempoMs);
+  }
+
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    currentMusicSeason = null;
+  }
+
+  // --- Constants & Definitions ---
+  const WORLD_SIZE = 5024;
+  const CENTER = 2512;
+  const BASE_TW = 64;
+  const BASE_TH = 32;
+  const SAVE_KEY = 'theotown_tg_mini_save_v5';
+  const DIFFS = {
+    easy:   { label: 'Лёгкий',  startCash: 4500, taxMult: 1.15, upkeepMult: 0.78, disasterChance: 0.03, grantAmt: 1000, loanPenalty: 0 },
+    normal: { label: 'Обычный', startCash: 3400, taxMult: 1.00, upkeepMult: 1.05, disasterChance: 0.08, grantAmt: 700,  loanPenalty: 150 },
+    hard:   { label: 'Хардкор', startCash: 2400, taxMult: 0.85, upkeepMult: 1.30, disasterChance: 0.14, grantAmt: 0,    loanPenalty: 250 }
+  };
+
+  const ERAS = [
+    { id: 1, roman: 'I',   name: 'Древняя Русь',       minPop: 0,    minEdu: 0,  stepBase: 7,   jumpYear: 988,  desc: 'Избы, амбары, бани, торжища и телеги' },
+    { id: 2, roman: 'II',  name: 'Московское царство', minPop: 110,  minEdu: 30, stepBase: 5,   jumpYear: 1547, desc: 'Соборы, библиотеки, булыжные улицы' },
+    { id: 3, roman: 'III', name: 'Российская империя', minPop: 280,  minEdu: 45, stepBase: 3.5, jumpYear: 1721, desc: 'Театры, каменные усадьбы, проспекты' },
+    { id: 4, roman: 'IV',  name: 'ХХ век',             minPop: 580,  minEdu: 60, stepBase: 2.5, jumpYear: 1932, desc: 'Котельные, университеты, асфальт и такси' },
+    { id: 5, roman: 'V',   name: 'Современность',      minPop: 1050, minEdu: 72, stepBase: 1.8, jumpYear: 2005, desc: 'Небоскрёбы-сити, ГеоТЭЦ и АЭС' },
+    { id: 6, roman: 'VI',  name: 'Город Будущего',     minPop: 1750, minEdu: 84, stepBase: 1.3, jumpYear: 2045, desc: 'Космодром, эко-купола и умный мегаполис' }
+  ];
+
+  const FUTURE_TITLES = [
+    'Орбитальный Град', 'Лунный Полис', 'Марсианский Союз', 'Звёздный Кронштадт', 'Галактический Град'
+  ];
+
+  function toRoman(num) {
+    if (num <= 0) return 'I';
+    const vals = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+    let n = num, out = '';
+    for (const [v, s] of vals) { while (n >= v) { out += s; n -= v; } }
+    return out;
+  }
+
+  function getEraInfo(eraNum) {
+    if (eraNum <= ERAS.length) return ERAS[eraNum - 1];
+    const extra = eraNum - ERAS.length;
+    const minPop = Math.round(1750 * Math.pow(1.45, extra));
+    const minEdu = Math.min(98, 84 + extra * 2);
+    const title = FUTURE_TITLES[(extra - 1) % FUTURE_TITLES.length] + (extra > FUTURE_TITLES.length ? ` ${extra}` : '');
+    return {
+      id: eraNum,
+      roman: toRoman(eraNum),
+      name: title,
+      minPop,
+      minEdu,
+      stepBase: Math.max(0.8, 1.3 - extra * 0.08),
+      jumpYear: 2045 + extra * 35,
+      desc: 'Бесконечная космическая эволюция города'
+    };
+  }
+
+  function getSeason(m) {
+    if (m === 11 || m === 0 || m === 1) return { id: 'winter', name: 'Зима',  ico: '❄️' };
+    if (m >= 2 && m <= 4)               return { id: 'spring', name: 'Весна', ico: '🌸' };
+    if (m >= 5 && m <= 7)               return { id: 'summer', name: 'Лето',  ico: '☀️' };
+    return                                     { id: 'autumn', name: 'Осень', ico: '🍂' };
+  }
+
+  const ORES = {
+    coal:    { name: 'Уголь',        ico: '⚫', color: '#334155', bonus: 15 },
+    copper:  { name: 'Медь',         ico: '🟠', color: '#fb923c', bonus: 16 },
+    iron:    { name: 'Железо',       ico: '⛓',  color: '#94a3b8', bonus: 20 },
+    crystal: { name: 'Кристаллы',    ico: '💎', color: '#c084fc', bonus: 26 },
+    gold:    { name: 'Золото',       ico: '🟡', color: '#facc15', bonus: 32 }
+  };
+
+  const ORE_RARITIES = {
+    common:    { label: 'Обычная',     mult: 1.0,  color: '#cbd5e1', glow: null,                       stars: '' },
+    rare:      { label: 'Редкая',      mult: 1.45, color: '#38bdf8', glow: 'rgba(56,189,248,0.32)',  stars: '★' },
+    epic:      { label: 'Эпическая',   mult: 2.0,  color: '#c084fc', glow: 'rgba(192,132,252,0.38)', stars: '★★' },
+    legendary: { label: 'Легендарная', mult: 2.9,  color: '#facc15', glow: 'rgba(250,204,21,0.44)',  stars: '★★★' }
+  };
+
+  function rollOreRarity(oreType) {
+    const r = Math.random();
+    if (oreType === 'gold' || oreType === 'crystal') {
+      if (r < 0.25) return 'legendary';
+      if (r < 0.65) return 'epic';
+      return 'rare';
+    }
+    if (r < 0.05) return 'legendary';
+    if (r < 0.18) return 'epic';
+    if (r < 0.46) return 'rare';
+    return 'common';
+  }
+
+  function getOreBonus(t) {
+    if (!t || !t.ore || !ORES[t.ore]) return 0;
+    const rar = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
+    return Math.round(ORES[t.ore].bonus * rar.mult);
+  }
+
+  const RIVAL_CITIES = [
+    { name: 'Град Московский', owner: 'Артём',  era: 4, pop: 510, edu: 84 },
+    { name: 'Ярославль',       owner: 'Мария',  era: 3, pop: 320, edu: 71 },
+    { name: 'Казанск',         owner: 'Илья',   era: 3, pop: 215, edu: 58 },
+    { name: 'Великий Новград', owner: 'Денис',  era: 2, pop: 148, edu: 46 },
+    { name: 'Тверской Посад',  owner: 'Анна',   era: 2, pop: 92,  edu: 38 },
+    { name: 'Белозерск',       owner: 'Максим', era: 1, pop: 56,  edu: 31 },
+    { name: 'Ростов Великий',  owner: 'Ольга',  era: 1, pop: 28,  edu: 26 }
+  ];
+  function getEra(pop) {
+    let cur = ERAS[0];
+    for (const e of ERAS) { if (pop >= e.minPop) cur = e; }
+    return cur;
+  }
+  const MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+
+  const TOOLS = [
+    { id: 'inspect',  cat: 'all',  sub: 'all',    minEra: 1, name: 'Осмотр',   ico: '👆', cost: 0 },
+    // Дороги
+    { id: 'road',     cat: 'road', sub: 'basic',  minEra: 1, name: 'Дорога',   ico: '🛣', cost: 20 },
+    { id: 'avenue',   cat: 'road', sub: 'fast',   minEra: 2, name: 'Проспект', ico: '🛤', cost: 45 },
+    { id: 'highway',  cat: 'road', sub: 'fast',   minEra: 3, name: 'Шоссе',    ico: '🚗', cost: 75 },
+    { id: 'bridge',   cat: 'road', sub: 'basic',  minEra: 1, name: 'Мост',     ico: '🌉', cost: 85 },
+    // Зоны
+    { id: 'res',      cat: 'zone', sub: 'res',    minEra: 1, name: 'Изба/Дом', ico: '🏠', cost: 50 },
+    { id: 'com',      cat: 'zone', sub: 'com',    minEra: 1, name: 'Торг/Лавка', ico: '🏪', cost: 70 },
+    { id: 'mall',     cat: 'zone', sub: 'com',    minEra: 3, name: 'ТЦ Плаза', ico: '🏬', cost: 260, upkeep: 12, usePower: 10, useWater: 8 },
+    { id: 'ind',      cat: 'zone', sub: 'ind',    minEra: 1, name: 'Кузн./Завод', ico: '⚒', cost: 80 },
+    { id: 'mine',     cat: 'zone', sub: 'ind',    minEra: 1, name: 'Шахта',    ico: '⛏',  cost: 140, upkeep: 10 },
+    { id: 'granary',  cat: 'zone', sub: 'res',    minEra: 1, name: 'Амбар',    ico: '🌾', cost: 110, upkeep: 4, happyBonus: 6, radius: 3 },
+    // Ресурсы
+    { id: 'solar',    cat: 'util', sub: 'power',  minEra: 1, name: 'Мельн./Солн.', ico: '☀️', cost: 280, genPower: 30, upkeep: 6 },
+    { id: 'power',    cat: 'util', sub: 'power',  minEra: 2, name: 'ТЭЦ',      ico: '⚡', cost: 350, genPower: 65, upkeep: 18 },
+    { id: 'nuclear',  cat: 'util', sub: 'power',  minEra: 4, name: 'АЭС',      ico: '☢️', cost: 920, genPower: 165, upkeep: 42 },
+    { id: 'water',    cat: 'util', sub: 'water',  minEra: 1, name: 'Колод./Вода', ico: '💧', cost: 260, genWater: 70, upkeep: 12 },
+    { id: 'pump',     cat: 'util', sub: 'water',  minEra: 3, name: 'Насосная', ico: '🚰', cost: 480, genWater: 145, upkeep: 22 },
+    { id: 'bathhouse',cat: 'util', sub: 'heat',   minEra: 1, name: 'Баня',     ico: '🔥', cost: 140, genHeat: 55, upkeep: 6, happyBonus: 8, radius: 3 },
+    { id: 'boiler',   cat: 'util', sub: 'heat',   minEra: 4, name: 'Котельная',ico: '♨️', cost: 360, genHeat: 140, upkeep: 14, usePower: 5, useWater: 4 },
+    { id: 'geo',      cat: 'util', sub: 'heat',   minEra: 5, name: 'ГеоТЭЦ',   ico: '🌋', cost: 780, genHeat: 280, genPower: 40, upkeep: 22 },
+    // Службы
+    { id: 'park',     cat: 'srv',  sub: 'fun',    minEra: 1, name: 'Вече/Парк', ico: '🌳', cost: 90,  upkeep: 4, happyBonus: 18, radius: 3 },
+    { id: 'plaza',    cat: 'srv',  sub: 'fun',    minEra: 2, name: 'Площадь',  ico: '⛲', cost: 190, upkeep: 8, happyBonus: 26, radius: 4 },
+    { id: 'church',   cat: 'srv',  sub: 'fun',    minEra: 2, name: 'Собор',    ico: '⛪', cost: 290, upkeep: 10, happyBonus: 22, radius: 4 },
+    { id: 'theater',  cat: 'srv',  sub: 'fun',    minEra: 3, name: 'Театр',    ico: '🎭', cost: 420, upkeep: 16, happyBonus: 28, radius: 5, rpGen: 2 },
+    { id: 'spaceport',cat: 'srv',  sub: 'edu',    minEra: 6, name: 'Космодр.', ico: '🚀', cost: 1600, upkeep: 45, happyBonus: 30, radius: 6, rpGen: 25, usePower: 25, useWater: 15 },
+    { id: 'fire',     cat: 'srv',  sub: 'safe',   minEra: 1, name: 'Пожарн.',  ico: '🚒', cost: 320, upkeep: 16, happyBonus: 16, radius: 4, usePower: 5, useWater: 4 },
+    { id: 'police',   cat: 'srv',  sub: 'safe',   minEra: 2, name: 'Полиция',  ico: '🚓', cost: 340, upkeep: 18, happyBonus: 15, radius: 4, usePower: 5, useWater: 4 },
+    { id: 'clinic',   cat: 'srv',  sub: 'edu',    minEra: 1, name: 'Клиника',  ico: '🏥', cost: 380, upkeep: 20, happyBonus: 20, radius: 4, usePower: 6, useWater: 5 },
+    { id: 'chronicle',cat: 'srv',  sub: 'edu',    minEra: 1, name: 'Летописн.',ico: '📜', cost: 160, upkeep: 6,  happyBonus: 8,  radius: 3, eduCap: 34, rpGen: 2 },
+    { id: 'library',  cat: 'srv',  sub: 'edu',    minEra: 2, name: 'Библиот.', ico: '📚', cost: 260, upkeep: 10, happyBonus: 12, radius: 4, eduCap: 54, rpGen: 4, usePower: 2, useWater: 2 },
+    { id: 'school',   cat: 'srv',  sub: 'edu',    minEra: 2, name: 'Школа',    ico: '🏫', cost: 310, upkeep: 14, happyBonus: 12, radius: 4, eduCap: 55, rpGen: 3, usePower: 4, useWater: 3 },
+    { id: 'uni',      cat: 'srv',  sub: 'edu',    minEra: 3, name: 'Универс.', ico: '🎓', cost: 640, upkeep: 28, happyBonus: 16, radius: 5, eduCap: 130, rpGen: 8, usePower: 10, useWater: 6 },
+    { id: 'academy',  cat: 'srv',  sub: 'edu',    minEra: 4, name: 'Технопарк',ico: '🔬', cost: 880, upkeep: 30, happyBonus: 15, radius: 5, eduCap: 220, rpGen: 14, usePower: 14, useWater: 8 },
+    { id: 'bulldoze', cat: 'all',  sub: 'all',    minEra: 1, name: 'Снос',     ico: '🚜', cost: 5 }
+  ];
+
+  const TOOL_MAP = Object.fromEntries(TOOLS.map(t => [t.id, t]));
+  const CATS = [
+    { id: 'all',  label: 'Все' },
+    { id: 'road', label: 'Дороги' },
+    { id: 'zone', label: 'Зоны' },
+    { id: 'util', label: 'Ресурсы' },
+    { id: 'srv',  label: 'Службы' }
+  ];
+  const SUBCATS = {
+    road: [ { id: 'basic', label: 'Базовые' }, { id: 'fast', label: 'Трассы' } ],
+    zone: [ { id: 'res', label: 'Жильё' }, { id: 'com', label: 'Бизнес' }, { id: 'ind', label: 'Заводы' } ],
+    util: [ { id: 'power', label: 'Энергия' }, { id: 'water', label: 'Вода' }, { id: 'heat', label: 'Тепло' } ],
+    srv:  [ { id: 'fun', label: 'Досуг' }, { id: 'safe', label: 'Охрана' }, { id: 'edu', label: 'Медицина/Наука' } ]
+  };
+
+  const TYPE_NAMES = {
+    empty: 'Пустая земля',
+    water_tile: 'Река',
+    tree: 'Лес',
+    road: 'Дорога',
+    avenue: 'Проспект',
+    highway: 'Шоссе',
+    bridge: 'Мост',
+    res: 'Жилая зона (Ж)',
+    com: 'Торговая зона (К)',
+    mall: 'Торговый центр',
+    ind: 'Промзона (П)',
+    mine: 'Горная шахта',
+    power: 'Электростанция (ТЭЦ)',
+    solar: 'Мельница / Солнце',
+    nuclear: 'Атомная станция (АЭС)',
+    water: 'Колодец / Вода',
+    pump: 'Насосная станция',
+    park: 'Вечевая поляна / Парк',
+    plaza: 'Ярмарочная площадь',
+    fire: 'Пожарная часть',
+    police: 'Полиция',
+    clinic: 'Поликлиника',
+    chronicle: 'Школа летописцев',
+    library: 'Библиотека',
+    school: 'Школа',
+    academy: 'НИИ / Технопарк',
+    bathhouse: 'Баня (обогрев)',
+    boiler: 'Котельная (ТЭЦ)',
+    geo: 'ГеоТЭЦ (тепло + ток)',
+    granary: 'Амбар',
+    church: 'Храм / Собор',
+    theater: 'Театр',
+    spaceport: 'Космодром',
+    uni: 'Университет'
+  };
+
+  const TECH_TRACKS = [
+    {
+      title: '💰 Экономика и торговля',
+      nodes: [
+        { id: 'trade',   ico: '🛒', name: 'Торг. пути',   desc: '+15% доход от налогов',          cost: 10, req: null },
+        { id: 'banking', ico: '🏦', name: 'Банкинг',      desc: '-20% стоимость содержания',       cost: 24, req: 'trade' },
+        { id: 'megatax', ico: '💎', name: 'Мега-бюджет',  desc: '+25% к доходу бизнеса и заводов', cost: 42, req: 'banking' }
+      ]
+    },
+    {
+      title: '⚙️ Инженерия и ресурсы',
+      nodes: [
+        { id: 'tools',   ico: '🔨', name: 'Инструменты',  desc: '-15% цена всех построек',         cost: 10, req: null },
+        { id: 'hydro',   ico: '💧', name: 'Гидрология',   desc: '+25% выработка воды',             cost: 22, req: 'tools' },
+        { id: 'green',   ico: '🌿', name: 'Эко-технологии',desc: '+30% энергии и -40% загрязнения',cost: 38, req: 'hydro' }
+      ]
+    },
+    {
+      title: '🏛 Общество и наука',
+      nodes: [
+        { id: 'med',     ico: '🧼', name: 'Санитария',    desc: '+10% к счастью жителей',          cost: 12, req: null },
+        { id: 'drill',   ico: '🚒', name: 'Дружина',      desc: 'Тушение $20 и -35% риск пожара',  cost: 24, req: 'med' },
+        { id: 'science', ico: '🔬', name: 'Просвещение',  desc: '+50% очков науки (RP)',           cost: 40, req: 'drill' }
+      ]
+    }
+  ];
+  function hasTech(id) { return state.techs && state.techs.includes(id); }
+
+  // --- Game State ---
+  let state = {
+    cityName: 'Славянск',
+    cash: 5000,
+    month: 0,
+    year: 988,
+    dayProg: 0,
+    speed: 1, // 0=pause, 1=1h/mo, 10=6m/mo, 60=1m/mo, 360=10s/mo
+    night: false,
+    overlay: 'normal', // normal | utility | happy
+    tileMap: new Map(), // sparse storage for explored/modified tiles of 5024x5024 world
+    orient: 'auto', // auto | portrait | landscape
+    era: 1,
+    eraProgress: 0,
+    exploreCount: 0,
+    difficulty: 'normal',
+    taxRate: 9,
+    crisis: null, // { type: 'drought' | 'recession', months: N, label: '' }
+    debt: 0,
+    fires: [], // [{x, y, hp}]
+    rp: 6,
+    techs: [],
+    infTech: { econ: 0, util: 0, sci: 0 },
+    demand: { res: 70, com: 45, ind: 55 },
+    stats: { pop: 0, powerGen: 0, powerUse: 0, waterGen: 0, waterUse: 0, heatGen: 0, heatUse: 0, happy: 80, edu: 30, eduMult: 0.53, rpRate: 2, income: 0, upkeep: 0 }
+  };
+
+  let activeCat = 'all';
+  let activeSub = 'all';
+  let activeTool = 'road';
+  let selectedTile = null; // {x, y}
+  let hoverTile = null;
+  let cam = { x: 0, y: 0, zoom: 1 };
+  let cars = [];
+  let people = [];
+  let particles = [];
+  let floatingTexts = [];
+
+  // Canvas Setup
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let cw = 0, ch = 0, dpr = 1;
+
+  function resizeCanvas() {
+    const appEl = document.getElementById('app');
+    const rect = appEl.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(240, Math.round(rect.height || window.innerHeight));
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (w === cw && h === ch && nextDpr === dpr && canvas.width === Math.round(w * nextDpr) && canvas.height === Math.round(h * nextDpr)) {
+      return;
+    }
+    dpr = nextDpr;
+    cw = w;
+    ch = h;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', () => { resizeCanvas(); });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { resizeCanvas(); centerCamera(); }, 120);
+    setTimeout(() => { resizeCanvas(); centerCamera(); }, 350);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => { resizeCanvas(); });
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { resizeCanvas(); }).observe(document.getElementById('app'));
+  }
+
+  // --- Helper Math (Isometric) ---
+  function gridToScreen(gx, gy) {
+    const tw = BASE_TW * cam.zoom;
+    const th = BASE_TH * cam.zoom;
+    const rx = gx - CENTER;
+    const ry = gy - CENTER;
+    const sx = (rx - ry) * (tw / 2) + cw / 2 + cam.x;
+    const sy = (rx + ry) * (th / 2) + ch / 2 + cam.y + 18;
+    return { x: sx, y: sy };
+  }
+
+  function screenToGridLocal(lx, ly, clampOut = false) {
+    const tw = BASE_TW * cam.zoom;
+    const th = BASE_TH * cam.zoom;
+    const ox = lx - cw / 2 - cam.x;
+    const oy = ly - ch / 2 - cam.y - 18;
+    const rx = (ox / (tw / 2) + oy / (th / 2)) / 2;
+    const ry = (oy / (th / 2) - ox / (tw / 2)) / 2;
+    let ix = Math.floor(rx + CENTER);
+    let iy = Math.floor(ry + CENTER);
+    if (clampOut) {
+      return { x: Math.max(0, Math.min(WORLD_SIZE - 1, ix)), y: Math.max(0, Math.min(WORLD_SIZE - 1, iy)) };
+    }
+    if (ix < 0 || ix >= WORLD_SIZE || iy < 0 || iy >= WORLD_SIZE) return null;
+    return { x: ix, y: iy };
+  }
+
+  function screenToGrid(sx, sy) {
+    const rect = canvas.getBoundingClientRect();
+    return screenToGridLocal(sx - rect.left, sy - rect.top, false);
+  }
+
+  function tileKey(x, y) { return `${x},${y}`; }
+
+  function hash2(x, y) {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+
+  function procTerrain(x, y) {
+    // Winding main river past the right side of starter valley (x ≈ CENTER + 5.5)
+    const riverCenter = (CENTER + 5.5) + Math.sin((y - CENTER) * 0.22) * 2.1 + Math.sin((y - CENTER) * 0.05) * 8;
+    const distRiver = Math.abs(x - riverCenter);
+    // Distant secondary streams across the 5024x5024 continent
+    const distStream = Math.abs(Math.sin(x * 0.06 + y * 0.03) * 18);
+    if (distRiver < 1.3 || (Math.abs(x - CENTER) > 16 && distStream < 1.15)) return 'water';
+    if (distRiver < 2.2 || (Math.abs(x - CENTER) > 16 && distStream < 1.9)) return 'sand';
+    return 'grass';
+  }
+
+  function getTile(x, y) {
+    if (x < 0 || x >= WORLD_SIZE || y < 0 || y >= WORLD_SIZE) return null;
+    const k = tileKey(x, y);
+    let t = state.tileMap.get(k);
+    if (t) return t;
+    // Lazy procedural unexplored tile (not saved until explored/modified!)
+    const terrain = procTerrain(x, y);
+    const variant = Math.floor(hash2(x, y) * 5);
+    const type = terrain === 'water' ? 'water_tile' : (hash2(x + 17, y + 31) < 0.19 ? 'tree' : 'empty');
+    return makeTile(terrain, type, 0, variant, false, null, null);
+  }
+
+  function ensureTile(x, y) {
+    if (x < 0 || x >= WORLD_SIZE || y < 0 || y >= WORLD_SIZE) return null;
+    const k = tileKey(x, y);
+    let t = state.tileMap.get(k);
+    if (!t) {
+      t = getTile(x, y);
+      state.tileMap.set(k, t);
+    }
+    return t;
+  }
+
+  function makeTile(terrain, type = 'empty', level = 0, variant = 0, explored = true, ore = null, oreRarity = null) {
+    return {
+      terrain, // 'grass' | 'water' | 'sand'
+      type,
+      level,
+      variant,
+      explored,
+      ore, // null | 'coal' | 'copper' | 'iron' | 'crystal' | 'gold'
+      oreRarity, // null | 'common' | 'rare' | 'epic' | 'legendary'
+      hasRoad: false,
+      hasPower: true,
+      hasWater: true,
+      happy: 75,
+      growth: 0
+    };
+  }
+
+  function randomOre() {
+    const r = Math.random();
+    if (r < 0.09) return 'gold';
+    if (r < 0.19) return 'crystal';
+    if (r < 0.42) return 'iron';
+    if (r < 0.68) return 'copper';
+    return 'coal';
+  }
+
+  // --- World Generation (Starter Village) ---
+  function generateNewCity(name) {
+    state.cityName = name || 'Славянск';
+    const d = DIFFS[state.difficulty] || DIFFS.normal;
+    state.cash = d.startCash;
+    state.month = 0;
+    state.year = 988;
+    state.dayProg = 0;
+    state.speed = 1;
+    state.era = 1;
+    state.eraProgress = 0;
+    state.exploreCount = 0;
+    state.taxRate = 9;
+    state.crisis = null;
+    state.debt = 0;
+    state.fires = [];
+    state.rp = 6;
+    state.techs = [];
+    state.infTech = { econ: 0, util: 0, sci: 0 };
+    state.tileMap = new Map();
+    cars = [];
+    people = [];
+    particles = [];
+    floatingTexts = [];
+    selectedTile = null;
+    closeInspector();
+
+    // Generate starter explored valley (11x11 centered at 2512, 2512)
+    for (let dy = -5; dy <= 5; dy++) {
+      for (let dx = -5; dx <= 5; dx++) {
+        const x = CENTER + dx, y = CENTER + dy;
+        const terrain = procTerrain(x, y);
+        const variant = Math.floor(hash2(x, y) * 5);
+        let type = terrain === 'water' ? 'water_tile' : (hash2(x + 17, y + 31) < 0.16 ? 'tree' : 'empty');
+        let ore = null, oreRarity = null;
+        if (dx === 3 && dy === -1 && terrain !== 'water') {
+          ore = 'iron'; oreRarity = 'rare';
+        }
+        state.tileMap.set(tileKey(x, y), makeTile(terrain, type, 0, variant, true, ore, oreRarity));
+      }
+    }
+
+    // Evolution Era I starter settlement centered at (2512, 2512)
+    for (let d = -2; d <= 2; d++) {
+      setStarter(CENTER + d, CENTER, 'road');
+      setStarter(CENTER, CENTER + d, 'road');
+    }
+    setStarter(CENTER - 2, CENTER - 2, 'solar', 1);
+    setStarter(CENTER - 1, CENTER - 2, 'water', 1);
+    setStarter(CENTER - 1, CENTER - 1, 'res', 1);
+    setStarter(CENTER - 2, CENTER - 1, 'res', 1);
+    setStarter(CENTER - 1, CENTER + 1, 'res', 1);
+    setStarter(CENTER + 1, CENTER - 1, 'com', 1);
+    setStarter(CENTER + 1, CENTER + 1, 'park', 1);
+    // Two pre-zoned ready lots so residents visibly start building inside zones!
+    setStarter(CENTER - 2, CENTER + 1, 'res', 0);
+    setStarter(CENTER + 1, CENTER - 2, 'com', 0);
+
+    recalcCity();
+    spawnCars(3);
+    spawnPeople(9);
+    centerCamera();
+    updateHUD();
+  }
+
+  function setStarter(x, y, type, level = 0) {
+    const t = ensureTile(x, y);
+    if (!t || t.terrain === 'water') return;
+    t.type = type;
+    t.level = level;
+    t.variant = Math.abs(x * 3 + y * 5) % 4;
+  }
+
+  function centerCamera() {
+    cam.x = 0;
+    cam.y = 0;
+    const idealZoom = Math.min(cw / (15 * BASE_TW * 0.85), ch / (15 * BASE_TH * 1.25));
+    cam.zoom = Math.max(0.65, Math.min(1.2, idealZoom));
+  }
+
+  // --- Save / Load ---
+  function saveGame(silent = false) {
+    try {
+      const payload = {
+        cityName: state.cityName,
+        cash: state.cash,
+        month: state.month,
+        dayProg: state.dayProg,
+        year: state.year,
+        era: state.era,
+        eraProgress: state.eraProgress,
+        exploreCount: state.exploreCount,
+        difficulty: state.difficulty,
+        taxRate: state.taxRate,
+        debt: state.debt,
+        rp: state.rp,
+        techs: state.techs,
+        infTech: state.infTech,
+        night: state.night,
+        orient: state.orient,
+        tiles: Array.from(state.tileMap.entries())
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      if (!silent) {
+        toast('Город сохранён', 'ok');
+        haptic('success');
+      }
+    } catch (e) {
+      if (!silent) toast('Не удалось сохранить локально', 'warn');
+    }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data.tiles || !Array.isArray(data.tiles)) return false;
+      state.cityName = data.cityName || 'Славянск';
+      state.cash = typeof data.cash === 'number' ? data.cash : 4800;
+      state.month = data.month || 0;
+      state.dayProg = typeof data.dayProg === 'number' ? Math.max(0, Math.min(0.9999, data.dayProg)) : 0;
+      state.year = data.year || 988;
+      state.night = !!data.night;
+      state.tileMap = new Map(data.tiles);
+      state.orient = data.orient || 'auto';
+      applyOrientation(state.orient, true);
+      state.era = data.era || 1;
+      state.eraProgress = typeof data.eraProgress === 'number' ? data.eraProgress : 0;
+      state.exploreCount = data.exploreCount || 0;
+      state.difficulty = DIFFS[data.difficulty] ? data.difficulty : 'normal';
+      state.taxRate = typeof data.taxRate === 'number' ? data.taxRate : 9;
+      state.debt = data.debt || 0;
+      state.rp = typeof data.rp === 'number' ? data.rp : 6;
+      state.techs = Array.isArray(data.techs) ? data.techs : [];
+      state.infTech = data.infTech || { econ: 0, util: 0, sci: 0 };
+      state.crisis = null;
+      state.fires = [];
+      recalcCity();
+      state.era = getEra(state.stats.pop).id;
+      spawnCars(Math.min(16, Math.max(3, Math.floor(state.stats.pop / 30))));
+      spawnPeople(Math.min(26, Math.max(8, Math.floor(state.stats.pop / 8))));
+      centerCamera();
+      updateHUD();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // --- City Simulation Logic ---
+  function isRoad(x, y) {
+    const t = getTile(x, y);
+    return t && (t.type === 'road' || t.type === 'avenue' || t.type === 'highway' || t.type === 'bridge');
+  }
+
+  function hasNearbyRoad(tx, ty, range = 2) {
+    for (let dy = -range; dy <= range; dy++) {
+      for (let dx = -range; dx <= range; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) <= range && isRoad(tx + dx, ty + dy)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function recalcCity() {
+    let powerGen = 0, powerUse = 0;
+    let waterGen = 0, waterUse = 0;
+    let heatGen = 0, heatUse = 0;
+    const isWinter = getSeason(state.month).id === 'winter';
+    let pop = 0, income = 0, upkeep = 0;
+    let resCount = 0, comCount = 0, indCount = 0;
+    let eduCap = 0, rawRpGain = 2 + state.era;
+    let services = [];
+
+    for (const [key, t] of state.tileMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      {
+        if (t.type === 'power') { powerGen += 65; upkeep += 18; }
+        else if (t.type === 'solar') { powerGen += 30; upkeep += 6; }
+        else if (t.type === 'nuclear') { powerGen += 165; heatGen += 60; upkeep += 42; }
+        else if (t.type === 'bathhouse') { heatGen += 55; upkeep += 6; services.push({ x, y, r: 3, b: 8 }); }
+        else if (t.type === 'boiler') { heatGen += 140; upkeep += 14; powerUse += 5; waterUse += 4; }
+        else if (t.type === 'geo') { heatGen += 280; powerGen += 40; upkeep += 22; }
+        else if (t.type === 'granary') { income += 18; upkeep += 4; services.push({ x, y, r: 3, b: 6 }); }
+        else if (t.type === 'church') { upkeep += 10; services.push({ x, y, r: 4, b: 22 }); }
+        else if (t.type === 'theater') { upkeep += 16; rawRpGain += 2; services.push({ x, y, r: 5, b: 28 }); }
+        else if (t.type === 'spaceport') { income += 160; upkeep += 45; powerUse += 25; waterUse += 15; eduCap += 200; rawRpGain += 25; services.push({ x, y, r: 6, b: 30 }); }
+        else if (t.type === 'water') { waterGen += 70; upkeep += 12; }
+        else if (t.type === 'pump') { waterGen += 145; upkeep += 22; }
+        else if (t.type === 'mine') {
+          const oreVal = Math.round(getOreBonus(t) * 1.9) || 20;
+          income += oreVal;
+          upkeep += 10;
+          powerUse += 4;
+        }
+        else if (t.type === 'mall') { income += 68; upkeep += 12; powerUse += 10; waterUse += 8; }
+        else if (t.type === 'park') { upkeep += 4; services.push({ x, y, r: 3, b: 18 }); }
+        else if (t.type === 'plaza') { upkeep += 8; services.push({ x, y, r: 4, b: 26 }); }
+        else if (t.type === 'fire') { upkeep += 16; powerUse += 5; waterUse += 4; services.push({ x, y, r: 4, b: 16 }); }
+        else if (t.type === 'police') { upkeep += 18; powerUse += 5; waterUse += 4; services.push({ x, y, r: 4, b: 15 }); }
+        else if (t.type === 'clinic') { upkeep += 20; powerUse += 6; waterUse += 5; services.push({ x, y, r: 4, b: 20 }); }
+        else if (t.type === 'chronicle') { upkeep += 6; eduCap += 34; rawRpGain += 2; services.push({ x, y, r: 3, b: 8 }); }
+        else if (t.type === 'library') { upkeep += 10; powerUse += 2; waterUse += 2; eduCap += 54; rawRpGain += 4; services.push({ x, y, r: 4, b: 12 }); }
+        else if (t.type === 'school') { upkeep += 14; powerUse += 4; waterUse += 3; eduCap += 55; rawRpGain += 3; services.push({ x, y, r: 4, b: 12 }); }
+        else if (t.type === 'uni') { upkeep += 28; powerUse += 10; waterUse += 6; eduCap += 130; rawRpGain += 8; services.push({ x, y, r: 5, b: 16 }); }
+        else if (t.type === 'academy') { upkeep += 30; powerUse += 14; waterUse += 8; eduCap += 220; rawRpGain += 14; services.push({ x, y, r: 5, b: 15 }); }
+        else if (t.type === 'res') {
+          resCount++;
+          const lvl = Math.max(0, t.level);
+          if (lvl > 0) {
+            powerUse += lvl * 3;
+            waterUse += lvl * 2.5;
+            pop += lvl <= 5 ? [0, 14, 34, 68, 120, 210][lvl] : Math.round(210 + (lvl - 5) * 95 * Math.pow(1.06, Math.min(20, lvl - 5)));
+            income += lvl <= 5 ? [0, 12, 26, 48, 82, 130][lvl] : Math.round(130 + (lvl - 5) * 52);
+            if (isWinter) heatUse += lvl * 5;
+          }
+        } else if (t.type === 'com') {
+          comCount++;
+          const lvl = Math.max(0, t.level);
+          if (lvl > 0) {
+            powerUse += lvl * 4;
+            waterUse += lvl * 3;
+            income += lvl <= 5 ? [0, 22, 46, 84, 138, 210][lvl] : Math.round(210 + (lvl - 5) * 85);
+            if (isWinter) heatUse += lvl * 3;
+          }
+        } else if (t.type === 'ind') {
+          indCount++;
+          const lvl = Math.max(0, t.level);
+          if (lvl > 0) {
+            powerUse += lvl * 5;
+            waterUse += lvl * 4;
+            let oreBonus = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                const nt = getTile(x + dx, y + dy);
+                if (nt && nt.explored && nt.ore && ORES[nt.ore]) {
+                  oreBonus = Math.max(oreBonus, getOreBonus(nt));
+                }
+              }
+            }
+            income += (lvl <= 5 ? [0, 28, 56, 98, 155, 225][lvl] : Math.round(225 + (lvl - 5) * 95)) + oreBonus;
+          }
+        }
+      }
+    }
+
+    const inf = state.infTech || { econ: 0, util: 0, sci: 0 };
+    const techPowerMult = (hasTech('green') ? 1.3 : 1.0) * (1 + inf.util * 0.10);
+    const techWaterMult = (hasTech('hydro') ? 1.25 : 1.0) * (1 + inf.util * 0.10);
+    heatGen = Math.round(heatGen * (1 + inf.util * 0.10));
+    powerGen = Math.round(powerGen * techPowerMult);
+    waterGen = Math.round(waterGen * techWaterMult);
+    const effWaterGen = (state.crisis && state.crisis.type === 'drought') ? Math.round(waterGen * 0.65) : waterGen;
+    const enoughPower = powerGen >= powerUse;
+    const enoughWater = effWaterGen >= waterUse;
+    const enoughHeat = !isWinter || heatGen >= heatUse;
+
+    let happySum = 0, happyCnt = 0;
+    for (const [key, t] of state.tileMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      {
+        if (t.type === 'res' || t.type === 'com' || t.type === 'ind') {
+          t.hasRoad = hasNearbyRoad(x, y, 2);
+          t.hasPower = enoughPower;
+          t.hasWater = enoughWater;
+
+          let h = 65;
+          if (t.hasRoad) h += 10; else h -= 25;
+          if (t.hasPower) h += 8; else h -= 28;
+          if (t.hasWater) h += 8; else h -= 24;
+
+          for (const s of services) {
+            const d = Math.hypot(x - s.x, y - s.y);
+            if (d <= s.r) h += s.b * (1 - d / (s.r + 1.5));
+          }
+          // Industrial & coal plant pollution lowers nearby residential happiness
+          if (t.type === 'res') {
+            for (let dy = -3; dy <= 3; dy++) {
+              for (let dx = -3; dx <= 3; dx++) {
+                const nt = getTile(x + dx, y + dy);
+                const dist = Math.hypot(dx, dy);
+                const pollMult = hasTech('green') ? 0.6 : 1.0;
+                if (nt && nt.type === 'ind' && nt.level > 0 && dist <= 3) h -= (dist <= 1.5 ? 16 : 8) * pollMult;
+                if (nt && nt.type === 'power' && dist <= 3) h -= (dist <= 1.8 ? 14 : 7) * pollMult;
+                if (nt && nt.terrain === 'water' && dist <= 1.5) h += 5;
+              }
+            }
+          }
+          t.happy = Math.max(10, Math.min(100, Math.round(h)));
+          happySum += t.happy;
+          happyCnt++;
+        }
+      }
+    }
+
+    const diff = DIFFS[state.difficulty] || DIFFS.normal;
+    const taxFactor = state.taxRate / 9;
+    const crisisTax = (state.crisis && state.crisis.type === 'recession') ? 0.72 : 1.0;
+    const taxHappyOffset = Math.round((9 - state.taxRate) * 3.2);
+    const techHappy = hasTech('med') ? 10 : 0;
+    const techTaxMult = (hasTech('trade') ? 1.15 : 1.0) * (hasTech('megatax') ? 1.18 : 1.0) * (1 + inf.econ * 0.05);
+    const techUpkeepMult = hasTech('banking') ? 0.8 : 1.0;
+    const coldPenalty = (isWinter && !enoughHeat) ? -22 : 0;
+    const avgHappy = clamp((happyCnt > 0 ? Math.round(happySum / happyCnt) : 80) + taxHappyOffset + techHappy + coldPenalty, 10, 100);
+    const finalUpkeep = Math.round(upkeep * diff.upkeepMult * techUpkeepMult + (state.debt > 0 ? Math.round(state.debt * 0.05) : 0));
+    const netIncome = Math.round(income * diff.taxMult * taxFactor * crisisTax * techTaxMult * (0.55 + avgHappy / 260) - finalUpkeep);
+
+    const baseEdu = state.era === 1 ? 30 : (state.era === 2 ? 24 : 18);
+    const edu = clamp(Math.round(baseEdu + (eduCap / Math.max(40, pop)) * 68 + (hasTech('science') ? 15 : 0)), 15, 100);
+    // Speed multiplier from education: 15% -> 0.35x, 50% -> 0.77x, 100% -> 1.37x
+    const eduMult = +(0.17 + (edu / 100) * 1.2).toFixed(2);
+    if (hasTech('science')) rawRpGain *= 1.5;
+    rawRpGain *= (1 + inf.sci * 0.08);
+    const rpRate = Math.max(1, Math.round(rawRpGain * eduMult));
+
+    state.stats = {
+      pop,
+      powerGen: Math.round(powerGen),
+      powerUse: Math.round(powerUse),
+      waterGen: Math.round(waterGen),
+      waterUse: Math.round(waterUse),
+      heatGen: Math.round(heatGen),
+      heatUse: Math.round(heatUse),
+      happy: avgHappy,
+      edu,
+      eduMult,
+      rpRate,
+      income: netIncome,
+      upkeep
+    };
+
+    // RCI demand bars
+    const targetC = Math.max(2, resCount * 0.55);
+    const targetI = Math.max(2, resCount * 0.45);
+    state.demand.res = clamp(Math.round(55 + (avgHappy - 60) * 0.8 + (comCount + indCount - resCount * 0.6) * 10), 10, 100);
+    state.demand.com = clamp(Math.round(30 + (targetC - comCount) * 20), 10, 100);
+    state.demand.ind = clamp(Math.round(35 + (targetI - indCount) * 20), 10, 100);
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function simulateMonth() {
+    recalcCity();
+    state.cash += state.stats.income;
+    // Generate Research Points (RP) scaled by Education level
+    state.rp += state.stats.rpRate;
+    const prevSeason = getSeason(state.month).id;
+    state.month++;
+    if (state.month >= 12) {
+      state.month = 0;
+      state.year++;
+    }
+    const newSeason = getSeason(state.month);
+    if (newSeason.id !== prevSeason) {
+      startOrSwitchMusic(newSeason.id, true);
+      if (newSeason.id === 'winter') {
+        toast('❄️ Пришла зима! Следите за шкалой холода (постройте Бани/Котельную)', 'warn');
+      } else if (newSeason.id === 'spring') {
+        toast('🌸 Пришла весна! Снег растаял', 'ok');
+      } else if (newSeason.id === 'autumn') {
+        toast('🍂 Наступила осень!', 'ok');
+      } else if (newSeason.id === 'summer') {
+        toast('☀️ Наступило лето!', 'ok');
+      }
+    }
+
+    // Grow zones gradually
+    let grew = 0;
+    for (const [key, t] of state.tileMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      {
+        if (t.type !== 'res' && t.type !== 'com' && t.type !== 'ind') continue;
+        if (!t.hasRoad || !t.hasPower || !t.hasWater) continue;
+        const dem = state.demand[t.type] || 50;
+        if (t.level === 0) {
+          t.growth += 0.34 + dem / 280;
+          if (t.growth >= 1 && grew < 2) {
+            t.level = 1;
+            t.growth = 0;
+            grew++;
+            addBurst(x, y, t.type === 'res' ? '#4ade80' : (t.type === 'com' ? '#60a5fa' : '#fbbf24'));
+            addFloatText(x, y, '🏠 Построено!', '#bbf7d0');
+          }
+        } else if (t.happy >= Math.min(92, 68 + Math.min(5, t.level) * 4.5) && (!isWinter || enoughHeat)) {
+          t.growth += 0.08 + (t.happy - 65) / 600;
+          if (t.growth >= 1 && grew < 1) {
+            t.level++;
+            t.growth = 0;
+            grew++;
+            addBurst(x, y, '#fef08a');
+            addFloatText(x, y, `Ур.${t.level} ↑`, '#fde047');
+            sfxLevelUp();
+          }
+        }
+      }
+    }
+
+    // Adjust car & pedestrian count gently
+    const wantCars = clamp(Math.floor(state.stats.pop / 32) + 2, 2, 16);
+    if (cars.length < wantCars) spawnCars(wantCars - cars.length);
+    const wantPeople = clamp(Math.floor(state.stats.pop / 7) + 4, 5, 28);
+    if (people.length < wantPeople) spawnPeople(wantPeople - people.length);
+
+    // Check Evolution Era transition (escalating minEdu & longer transitions!)
+    const nextEraObj = getEraInfo(state.era + 1);
+    if (nextEraObj && state.stats.pop >= nextEraObj.minPop) {
+      const prevProg = state.eraProgress;
+      if (state.stats.edu < nextEraObj.minEdu) {
+        // Crawl at max 1% when below required education level
+        if (prevProg === 0) {
+          toast(`🎓 Для Эпохи ${nextEraObj.roman} нужно образование ${nextEraObj.minEdu}% (сейчас ${state.stats.edu}%)`, 'warn');
+        }
+        state.eraProgress = Math.min(99, state.eraProgress + (Math.random() < 0.35 ? 1 : 0));
+      } else {
+        const eduBonus = 0.65 + (state.stats.edu - nextEraObj.minEdu) / 60;
+        const step = Math.max(2, Math.round(nextEraObj.stepBase * eduBonus));
+        state.eraProgress = Math.min(100, state.eraProgress + step);
+        if (prevProg === 0) {
+          toast(`🎓 Начался переход в Эпоху ${nextEraObj.roman} (${nextEraObj.name})!`, 'ok');
+        }
+      }
+      if (state.eraProgress >= 100) {
+        state.era = nextEraObj.id;
+        state.eraProgress = 0;
+        toast(`🎉 Новая эпоха ${nextEraObj.roman}: ${nextEraObj.name}! Открыты новые постройки!`, 'ok');
+        addFloatText(CENTER, CENTER, `ЭПОХА ${nextEraObj.roman}!`, '#fde047');
+        sfxLevelUp();
+        haptic('success');
+        if (nextEraObj.jumpYear && state.year < nextEraObj.jumpYear) state.year = nextEraObj.jumpYear;
+        renderDock();
+      }
+    } else if (state.eraProgress > 0) {
+      state.eraProgress = Math.max(0, state.eraProgress - 2);
+    }
+
+    if (state.stats.income > 0 && state.month % 2 === 0) {
+      addFloatText(CENTER, CENTER, `+$${state.stats.income}`, '#86efac');
+    }
+
+    if (state.cash < -200 && state.month % 3 === 0) {
+      toast('Бюджет в минусе! Возьмите грант в меню ⚙ TG', 'warn');
+    }
+
+    // --- Random Disasters & Fire Logic ---
+    const diff = DIFFS[state.difficulty] || DIFFS.normal;
+
+    // Update active crisis
+    if (state.crisis) {
+      state.crisis.months--;
+      if (state.crisis.months <= 0) {
+        toast(`✅ Кризис «${state.crisis.label}» закончился`, 'ok');
+        state.crisis = null;
+      }
+    }
+
+    // Update active fires
+    for (let i = state.fires.length - 1; i >= 0; i--) {
+      const f = state.fires[i];
+      const ft = getTile(f.x, f.y);
+      if (!ft || ft.type === 'empty' || ft.type === 'water_tile') {
+        state.fires.splice(i, 1);
+        continue;
+      }
+      // Check if covered by a fire station
+      let covered = false;
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const st = getTile(f.x + dx, f.y + dy);
+          if (st && st.type === 'fire' && Math.hypot(dx, dy) <= 4.2) covered = true;
+        }
+      }
+      if (covered) {
+        toast('🚒 Пожарная часть потушила огонь!', 'ok');
+        addBurst(f.x, f.y, '#7dd3fc');
+        state.fires.splice(i, 1);
+        continue;
+      }
+      f.hp--;
+      if (f.hp <= 0) {
+        if (ft.level > 1) ft.level--;
+        else ft.type = 'empty';
+        addBurst(f.x, f.y, '#57534e');
+        toast(`🔥 Пожар уничтожил здание (${f.x}, ${f.y})!`, 'warn');
+        haptic('error');
+        state.fires.splice(i, 1);
+      }
+    }
+
+    // Spawn new random disaster once city is a bit grown (pop >= 55)
+    const fireMult = hasTech('drill') ? 0.65 : 1.0;
+    if (state.stats.pop >= 55 && state.fires.length === 0 && !state.crisis && Math.random() < diff.disasterChance * fireMult) {
+      const roll = Math.random();
+      if (roll < 0.62) {
+        const targets = [];
+        for (const [key, tt] of state.tileMap.entries()) {
+          if ((tt.type === 'res' || tt.type === 'com' || tt.type === 'ind') && tt.level > 0) {
+            const [x, y] = key.split(',').map(Number);
+            targets.push({ x, y });
+          }
+        }
+        if (targets.length) {
+          const pick = targets[Math.floor(Math.random() * targets.length)];
+          state.fires.push({ x: pick.x, y: pick.y, hp: state.difficulty === 'hard' ? 3 : 5 });
+          toast(`🔥 Пожар! Нажмите на дом, чтобы потушить!`, 'warn');
+          sfxError();
+          haptic('warning');
+        }
+      } else if (roll < 0.82) {
+        state.crisis = { type: 'drought', months: 4, label: 'Засуха (-35% воды)' };
+        toast('☀️ Началась засуха! Воды меньше на 35% (4 мес.)', 'warn');
+        sfxError();
+      } else {
+        state.crisis = { type: 'recession', months: 4, label: 'Спад рынка (-28% налогов)' };
+        toast('📉 Экономический спад! Налоги -28% (4 мес.)', 'warn');
+        sfxError();
+      }
+    }
+
+    // Bankruptcy / emergency warning
+    if (state.cash < -900) {
+      toast('⚠️ Город на грани банкротства! Снизьте расходы или возьмите заём в ⚙ TG', 'warn');
+    }
+
+    recalcCity();
+    updateHUD();
+    updateAlertBanner();
+    if (selectedTile) renderInspector();
+    if (state.month % 3 === 0) saveGame(true);
+  }
+
+  function updateAlertBanner() {
+    const ab = document.getElementById('alertBanner');
+    if (state.fires.length > 0) {
+      const f = state.fires[0];
+      ab.textContent = `🔥 Пожар (${f.x}, ${f.y})! Нажмите, чтобы перейти`;
+      ab.classList.add('show');
+    } else if (state.crisis) {
+      ab.textContent = `⚠️ ${state.crisis.label} • осталось ${state.crisis.months} мес.`;
+      ab.classList.add('show');
+    } else {
+      ab.classList.remove('show');
+    }
+  }
+
+  // --- Effects & Cars ---
+  function addBurst(gx, gy, color) {
+    const p = gridToScreen(gx + 0.5, gy + 0.5);
+    for (let i = 0; i < 8; i++) {
+      particles.push({
+        x: p.x,
+        y: p.y - 6,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: -Math.random() * 2.4 - 0.6,
+        life: 1,
+        size: 2.5 + Math.random() * 2.5,
+        color
+      });
+    }
+  }
+
+  function addSmoke(gx, gy) {
+    particles.push({
+      x: gx, y: gy,
+      isGrid: true,
+      vx: 0.012,
+      vy: -0.04,
+      life: 1,
+      size: 5 + Math.random() * 4,
+      color: 'rgba(226, 232, 240, 0.55)',
+      smoke: true
+    });
+  }
+
+  function addFloatText(gx, gy, text, color) {
+    floatingTexts.push({ gx: gx + 0.5, gy: gy + 0.5, text, color, life: 1 });
+  }
+
+  const CAR_COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#ec4899', '#e2e8f0', '#06b6d4'];
+  const SHIRT_COLORS = ['#f97316', '#38bdf8', '#a855f7', '#f43f5e', '#eab308', '#4ade80', '#f8fafc', '#fb7185'];
+  const SKIN_COLORS = ['#fde68a', '#fed7aa', '#e0ac69', '#f5cba7'];
+
+  function getWalkableTiles() {
+    const res = [];
+    for (const [key, t] of state.tileMap.entries()) {
+      if (t.type === 'road' || t.type === 'avenue' || t.type === 'highway' || t.type === 'bridge' || t.type === 'park') {
+        const [x, y] = key.split(',').map(Number);
+        res.push({ x, y });
+      }
+    }
+    return res;
+  }
+
+  function spawnCars(count) {
+    const roadTiles = [];
+    for (const [key, t] of state.tileMap.entries()) {
+      if (t.type === 'road' || t.type === 'avenue' || t.type === 'highway' || t.type === 'bridge') {
+        const [x, y] = key.split(',').map(Number);
+        roadTiles.push({ x, y });
+      }
+    }
+    if (!roadTiles.length) return;
+    const kinds = ['sedan', 'taxi', 'van', 'bus', 'sedan'];
+    for (let i = 0; i < count; i++) {
+      const start = roadTiles[Math.floor(Math.random() * roadTiles.length)];
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      const col = kind === 'taxi' ? '#facc15' : (kind === 'bus' ? '#38bdf8' : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)]);
+      cars.push({
+        x: start.x, y: start.y,
+        tx: start.x, ty: start.y,
+        px: start.x, py: start.y,
+        prog: 1,
+        kind,
+        speed: 0.0085 + Math.random() * 0.0055,
+        color: col
+      });
+    }
+  }
+
+  function spawnPeople(count) {
+    const walkTiles = getWalkableTiles();
+    if (!walkTiles.length) return;
+    const hats = [null, null, '#451a03', '#1e293b', '#991b1b', '#eab308'];
+    for (let i = 0; i < count; i++) {
+      const start = walkTiles[Math.floor(Math.random() * walkTiles.length)];
+      people.push({
+        x: start.x, y: start.y,
+        tx: start.x, ty: start.y,
+        prog: 1,
+        pauseTimer: 0,
+        mood: '',
+        moodTimer: 0,
+        hat: hats[Math.floor(Math.random() * hats.length)],
+        sideOffset: (Math.random() < 0.5 ? -1 : 1) * (0.20 + Math.random() * 0.16),
+        speed: 0.0042 + Math.random() * 0.0032,
+        phase: Math.random() * Math.PI * 2,
+        shirt: SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)],
+        skin: SKIN_COLORS[Math.floor(Math.random() * SKIN_COLORS.length)]
+      });
+    }
+  }
+
+  function updateCars(dtScale) {
+    for (let i = cars.length - 1; i >= 0; i--) {
+      const c = cars[i];
+      if (!isRoad(c.tx, c.ty)) {
+        cars.splice(i, 1);
+        continue;
+      }
+      // Gentle realistic traffic spacing (slow down if another vehicle is ahead on same tile)
+      c.braking = false;
+      for (let j = 0; j < cars.length; j++) {
+        if (i === j) continue;
+        const o = cars[j];
+        if (o.tx === c.tx && o.ty === c.ty && o.prog > c.prog && (o.prog - c.prog) < 0.34) {
+          c.braking = true;
+          break;
+        }
+      }
+      c.prog += c.speed * dtScale * (c.braking ? 0.25 : 1.0);
+      if (state.era >= 3 && !c.braking && Math.random() < 0.015) {
+        const ex = c.x + (c.tx - c.x) * c.prog;
+        const ey = c.y + (c.ty - c.y) * c.prog;
+        particles.push({ x: ex + 0.5, y: ey + 0.5, isGrid: true, vx: -0.008, vy: -0.012, life: 0.55, size: 2.2, color: 'rgba(203,213,225,0.4)', smoke: true });
+      }
+      if (c.prog >= 1) {
+        c.prog = 0;
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        const opts = [];
+        for (const [dx, dy] of dirs) {
+          const nx = c.tx + dx, ny = c.ty + dy;
+          if (isRoad(nx, ny)) opts.push({ x: nx, y: ny });
+        }
+        if (opts.length === 0) {
+          cars.splice(i, 1);
+          continue;
+        }
+        const nonBack = opts.filter(o => !(o.x === c.px && o.y === c.py));
+        const next = (nonBack.length ? nonBack : opts)[Math.floor(Math.random() * (nonBack.length ? nonBack.length : opts.length))];
+        c.px = c.tx; c.py = c.ty;
+        c.x = c.tx; c.y = c.ty;
+        c.tx = next.x; c.ty = next.y;
+      }
+    }
+  }
+
+  function updatePeople(dtScale) {
+    const isWinter = getSeason(state.month).id === 'winter';
+    const freezing = isWinter && state.stats.heatUse > state.stats.heatGen;
+    for (let i = people.length - 1; i >= 0; i--) {
+      const p = people[i];
+      if (p.moodTimer > 0) {
+        p.moodTimer -= dtScale;
+        if (p.moodTimer <= 0) p.mood = '';
+      }
+      if (p.pauseTimer > 0) {
+        p.pauseTimer -= dtScale;
+        continue;
+      }
+      p.phase += 0.16 * dtScale;
+      p.prog += p.speed * dtScale * (state.night ? 0.7 : 1.0);
+      if (p.prog >= 1) {
+        p.prog = 0;
+        const curT = getTile(p.tx, p.ty);
+        // Occasionally pause to chat, enjoy a park, or react to winter cold!
+        if (Math.random() < 0.22) {
+          p.pauseTimer = 35 + Math.random() * 55;
+          if (freezing && Math.random() < 0.55) { p.mood = '❄️'; p.moodTimer = 70; }
+          else if (curT && (curT.type === 'park' || curT.type === 'plaza')) { p.mood = '😊'; p.moodTimer = 60; }
+          else if (Math.random() < 0.35) { p.mood = '💬'; p.moodTimer = 50; }
+        }
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        const opts = [];
+        for (const [dx, dy] of dirs) {
+          const nx = p.tx + dx, ny = p.ty + dy;
+          const nt = getTile(nx, ny);
+          if (nt && (isRoad(nx, ny) || nt.type === 'park' || nt.type === 'plaza')) opts.push({ x: nx, y: ny });
+        }
+        if (!opts.length) { people.splice(i, 1); continue; }
+        const next = opts[Math.floor(Math.random() * opts.length)];
+        p.x = p.tx; p.y = p.ty;
+        p.tx = next.x; p.ty = next.y;
+      }
+    }
+  }
+
+  // --- Building Actions ---
+  function getExploreCost() {
+    return Math.round(140 + state.exploreCount * 65 + (state.era - 1) * 180);
+  }
+
+  function exploreArea(cx, cy) {
+    const expCost = getExploreCost();
+    if (state.cash < expCost) {
+      toast(`Для разведки нужно $${expCost} (цена растёт с числом открытий и эпохой)`, 'warn');
+      sfxError();
+      return;
+    }
+    state.cash -= expCost;
+    state.exploreCount++;
+    let found = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nt = ensureTile(cx + dx, cy + dy);
+        if (nt && !nt.explored) {
+          nt.explored = true;
+          if (nt.terrain !== 'water' && !nt.ore && Math.random() < 0.34) {
+            nt.ore = randomOre();
+            nt.oreRarity = rollOreRarity(nt.ore);
+          }
+          if (nt.ore && ORES[nt.ore]) {
+            const rObj = ORE_RARITIES[nt.oreRarity || 'common'] || ORE_RARITIES.common;
+            found.push(rObj.stars ? `${rObj.stars} ${rObj.label} ${ORES[nt.ore].name}` : ORES[nt.ore].name);
+          }
+          addBurst(cx + dx, cy + dy, '#e2e8f0');
+        }
+      }
+    }
+    sfxLevelUp();
+    haptic('success');
+    if (found.length > 0) {
+      const unique = [...new Set(found)];
+      toast(`🧭 Разведано! Найдена руда: ${unique.join(', ')}`, 'ok');
+      addFloatText(cx, cy, `⛏ ${unique[0]}!`, '#fde047');
+    } else {
+      toast('🧭 Новые земли открыты!', 'ok');
+    }
+    recalcCity();
+    updateHUD();
+    saveGame(true);
+  }
+
+  function applyTool(gx, gy, fromDrag = false) {
+    const t = ensureTile(gx, gy);
+    if (!t) return;
+
+    if (t.explored === false) {
+      if (!fromDrag) exploreArea(gx, gy);
+      return;
+    }
+
+    if (activeTool === 'inspect') {
+      selectedTile = { x: gx, y: gy };
+      renderInspector();
+      haptic('light');
+      return;
+    }
+
+    const tool = TOOL_MAP[activeTool];
+    if (!tool) return;
+    if (tool.minEra && state.era < tool.minEra) {
+      if (!fromDrag) { toast(`Откроется в Эпохе ${ERAS[tool.minEra - 1].roman}: ${ERAS[tool.minEra - 1].name}`, 'warn'); sfxError(); }
+      return;
+    }
+    const effCost = (c) => Math.round(c * (hasTech('tools') ? 0.85 : 1.0));
+
+    if (activeTool === 'bulldoze') {
+      if (t.type === 'empty' || t.type === 'water_tile') return;
+      const refund = t.type === 'tree' ? 5 : (t.type === 'road' || t.type === 'bridge' ? 10 : Math.floor((TOOL_MAP[t.type]?.cost || 40) * 0.4));
+      t.type = t.terrain === 'water' ? 'water_tile' : 'empty';
+      t.level = 0;
+      t.growth = 0;
+      state.cash += refund;
+      addBurst(gx, gy, '#d6d3d1');
+      if (refund > 0) addFloatText(gx, gy, `+$${refund}`, '#fde68a');
+      sfxDemolish();
+      haptic('medium');
+      recalcCity();
+      updateHUD();
+      if (selectedTile && selectedTile.x === gx && selectedTile.y === gy) closeInspector();
+      return;
+    }
+
+    // Dedicated Bridge tool (only on water, must connect to land or another bridge!)
+    if (activeTool === 'bridge') {
+      if (t.terrain !== 'water') {
+        if (!fromDrag) { toast('Мост строится только на воде!', 'warn'); sfxError(); }
+        return;
+      }
+      if (t.type === 'bridge') return;
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      const anchored = dirs.some(([dx, dy]) => {
+        const nt = getTile(gx + dx, gy + dy);
+        return nt && nt.explored && (nt.terrain !== 'water' || nt.type === 'bridge');
+      });
+      if (!anchored) {
+        if (!fromDrag) { toast('Мост должен соединяться с берегом или другим мостом!', 'warn'); sfxError(); }
+        return;
+      }
+      const bCost = effCost(tool.cost);
+      if (state.cash < bCost) {
+        if (!fromDrag) { toast(`Недостаточно денег ($${bCost})`, 'warn'); sfxError(); }
+        return;
+      }
+      state.cash -= bCost;
+      t.type = 'bridge';
+      t.level = 0;
+      addBurst(gx, gy, '#94a3b8');
+      sfxRoad();
+      haptic('light');
+      recalcCity();
+      updateHUD();
+      return;
+    }
+
+    // Ordinary Roads CANNOT be placed on water or directly on ore veins!
+    if (activeTool === 'road' || activeTool === 'avenue' || activeTool === 'highway') {
+      if (t.terrain === 'water') {
+        if (!fromDrag) { toast('Нельзя строить дорогу на воде — используйте 🌉 Мост!', 'warn'); sfxError(); }
+        return;
+      }
+      if (t.ore) {
+        if (!fromDrag) { toast('Здесь залежи руды! Дорогу строить нельзя — поставьте ⛏ Шахту', 'warn'); sfxError(); }
+        return;
+      }
+      if (t.type === activeTool) return;
+      if (t.type !== 'empty' && t.type !== 'tree' && !isRoad(gx, gy)) return;
+      const cost = effCost(tool.cost);
+      if (state.cash < cost) {
+        if (!fromDrag) { toast(`Недостаточно денег ($${cost})`, 'warn'); sfxError(); }
+        return;
+      }
+      state.cash -= cost;
+      t.type = activeTool;
+      t.level = 0;
+      addBurst(gx, gy, '#94a3b8');
+      sfxRoad();
+      haptic('light');
+      recalcCity();
+      updateHUD();
+      return;
+    }
+
+    // Mine can ONLY be built on ore veins!
+    if (activeTool === 'mine') {
+      if (!t.ore) {
+        if (!fromDrag) { toast('⛏ Шахту можно строить только на жиле руды!', 'warn'); sfxError(); }
+        return;
+      }
+    } else if (t.ore) {
+      if (!fromDrag) { toast('Здесь залежи руды! Постройте ⛏ Шахту для добычи', 'warn'); sfxError(); }
+      return;
+    }
+
+    // Buildings & Zones cannot go on water
+    if (t.terrain === 'water') {
+      if (!fromDrag) { toast('На воде можно строить только 🌉 Мост', 'warn'); sfxError(); }
+      return;
+    }
+
+    if (t.type === activeTool) return;
+    if (t.type !== 'empty' && t.type !== 'tree') {
+      if (!fromDrag) toast('Клетка занята. Сначала снесите постройку', 'warn');
+      return;
+    }
+
+    const bCost = effCost(tool.cost);
+    if (state.cash < bCost) {
+      if (!fromDrag) { toast(`Нужно $${bCost}`, 'warn'); sfxError(); }
+      return;
+    }
+
+    state.cash -= bCost;
+    t.type = activeTool;
+    t.level = (activeTool === 'res' || activeTool === 'com' || activeTool === 'ind') ? 0 : 1;
+    t.growth = 0;
+    t.variant = Math.floor(Math.random() * 4);
+    addBurst(gx, gy, '#38bdf8');
+    addFloatText(gx, gy, `-$${bCost}`, '#fca5a5');
+    sfxBuild();
+    haptic('light');
+    recalcCity();
+    updateHUD();
+  }
+
+  // --- Isometric Drawing Helpers ---
+  function drawDiamond(cx, cy, tw, th, fill, stroke = null) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + tw / 2, cy + th / 2);
+    ctx.lineTo(cx, cy + th);
+    ctx.lineTo(cx - tw / 2, cy + th / 2);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+
+  function drawIsoBox(cx, baseY, wRatio, hPx, colTop, colLeft, colRight, tw, th, winColor = null, floors = 0) {
+    const z = cam.zoom;
+    const bw = tw * wRatio;
+    const bh = th * wRatio;
+    const bx = cx;
+    const by = baseY - bh / 2;
+    const outlineCol = state.night ? 'rgba(2, 6, 23, 0.55)' : 'rgba(15, 23, 42, 0.34)';
+    const edgeW = Math.max(0.7, 0.9 * z);
+
+    // Crisp isometric directional ground shadow (TheoTown signature!)
+    ctx.fillStyle = state.night ? 'rgba(0, 0, 0, 0.34)' : 'rgba(15, 23, 42, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(bx, by + bh);
+    ctx.lineTo(bx + bw * 0.58 + hPx * 0.16, by + bh * 0.5 + hPx * 0.08);
+    ctx.lineTo(bx + bw * 0.15 + hPx * 0.16, by + hPx * 0.08);
+    ctx.lineTo(bx - bw * 0.45, by + bh * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left sunlit face + crisp outline
+    ctx.beginPath();
+    ctx.moveTo(bx - bw / 2, by + bh / 2);
+    ctx.lineTo(bx, by + bh);
+    ctx.lineTo(bx, by + bh - hPx);
+    ctx.lineTo(bx - bw / 2, by + bh / 2 - hPx);
+    ctx.closePath();
+    ctx.fillStyle = colLeft;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = edgeW;
+    ctx.stroke();
+
+    // Right shaded face + crisp outline
+    ctx.beginPath();
+    ctx.moveTo(bx, by + bh);
+    ctx.lineTo(bx + bw / 2, by + bh / 2);
+    ctx.lineTo(bx + bw / 2, by + bh / 2 - hPx);
+    ctx.lineTo(bx, by + bh - hPx);
+    ctx.closePath();
+    ctx.fillStyle = colRight;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = edgeW;
+    ctx.stroke();
+
+    // Top roof face + crisp TheoTown highlight border
+    ctx.beginPath();
+    ctx.moveTo(bx, by - hPx);
+    ctx.lineTo(bx + bw / 2, by + bh / 2 - hPx);
+    ctx.lineTo(bx, by + bh - hPx);
+    ctx.lineTo(bx - bw / 2, by + bh / 2 - hPx);
+    ctx.closePath();
+    ctx.fillStyle = colTop;
+    ctx.fill();
+    ctx.strokeStyle = state.night ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = Math.max(0.8, 1.0 * z);
+    ctx.stroke();
+
+    // Crisp inner roof parapet trim on taller flat roofs
+    if (hPx >= 18 * z) {
+      ctx.beginPath();
+      const ir = 0.78;
+      ctx.moveTo(bx, by - hPx + bh * (1 - ir) / 2);
+      ctx.lineTo(bx + bw * ir / 2, by + bh / 2 - hPx);
+      ctx.lineTo(bx, by + bh - hPx - bh * (1 - ir) / 2);
+      ctx.lineTo(bx - bw * ir / 2, by + bh / 2 - hPx);
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+      ctx.lineWidth = Math.max(0.7, 0.9 * z);
+      ctx.stroke();
+    }
+
+    // Crisp TheoTown pixel-art recessed windows with varied warm/cool lights
+    if (winColor && floors > 0) {
+      const cols = Math.max(2, Math.round(wRatio * 3.8));
+      const wW = Math.max(1.8, 2.8 * z);
+      const wH = Math.max(1.8, 2.9 * z);
+      for (let f = 0; f < floors; f++) {
+        const fy = ((f + 0.52) / (floors + 0.25)) * hPx;
+        for (let c = 0; c < cols; c++) {
+          const u = (c + 0.5) / cols;
+          const seed = (Math.floor(cx) + f * 7 + c * 13) % 5;
+          const isLit = state.night ? (seed !== 0) : true;
+          const paneCol = !isLit ? 'rgba(30, 41, 59, 0.65)' : (state.night ? (seed === 1 ? '#fef9c3' : '#fde047') : winColor);
+          // Left face window
+          const lx = bx - bw / 2 + u * (bw / 2);
+          const ly = by + bh / 2 + u * (bh / 2) - fy;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.fillRect(lx - wW / 2 - 0.5, ly - wH / 2 - 0.5, wW + 1, wH + 1);
+          ctx.fillStyle = paneCol;
+          ctx.fillRect(lx - wW / 2, ly - wH / 2, wW, wH);
+          // Right face window
+          const rx = bx + u * (bw / 2);
+          const ry = by + bh - u * (bh / 2) - fy;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.fillRect(rx - wW / 2 - 0.5, ry - wH / 2 - 0.5, wW + 1, wH + 1);
+          ctx.fillStyle = paneCol;
+          ctx.fillRect(rx - wW / 2, ry - wH / 2, wW, wH);
+        }
+      }
+    }
+  }
+
+  function shade(hex, amt) {
+    let col = hex.replace('#', '');
+    let num = parseInt(col, 16);
+    let r = clamp((num >> 16) + amt, 0, 255);
+    let g = clamp(((num >> 8) & 0x00FF) + amt, 0, 255);
+    let b = clamp((num & 0x0000FF) + amt, 0, 255);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // --- Main Render Loop ---
+  let time = 0;
+  function render() {
+    resizeCanvas();
+    time += 0.016;
+    const tw = BASE_TW * cam.zoom;
+    const th = BASE_TH * cam.zoom;
+
+    // Sky/Water backdrop
+    const grad = ctx.createLinearGradient(0, 0, 0, ch);
+    if (state.night) {
+      grad.addColorStop(0, '#091124');
+      grad.addColorStop(1, '#122244');
+    } else {
+      grad.addColorStop(0, '#1d4ed8');
+      grad.addColorStop(0.55, '#2563eb');
+      grad.addColorStop(1, '#0f3f75');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Twinkling stars at night
+    if (state.night) {
+      for (let i = 0; i < 42; i++) {
+        const sx = ((i * 173 + 41) % 997) / 997 * cw;
+        const sy = ((i * 97 + 19) % 577) / 577 * ch;
+        const twk = 0.25 + 0.65 * Math.abs(Math.sin(time * 1.4 + i * 1.7));
+        ctx.fillStyle = `rgba(248, 250, 252, ${twk.toFixed(2)})`;
+        const sr = (i % 5 === 0) ? 1.8 : 1.1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Frustum-culled render loop for 5024x5024 world (using local canvas coords + generous margin)
+    const corners = [
+      screenToGridLocal(-tw, -th, true),
+      screenToGridLocal(cw + tw, -th, true),
+      screenToGridLocal(-tw, ch + th * 2, true),
+      screenToGridLocal(cw + tw, ch + th * 2, true)
+    ];
+    const xs = corners.map(c => c.x);
+    const ys = corners.map(c => c.y);
+    const minX = Math.max(0, Math.min(...xs) - 4);
+    const maxX = Math.min(WORLD_SIZE - 1, Math.max(...xs) + 4);
+    const minY = Math.max(0, Math.min(...ys) - 4);
+    const maxY = Math.min(WORLD_SIZE - 1, Math.max(...ys) + 5);
+
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const p = gridToScreen(x, y);
+        if (p.x < -tw || p.x > cw + tw || p.y < -th * 4 || p.y > ch + th * 2) continue;
+        const t = getTile(x, y);
+        const cx = p.x, cy = p.y;
+
+        // Ground side cliffs on outer bottom edges
+        if (x === WORLD_SIZE - 1 || y === WORLD_SIZE - 1) {
+          const depth = 12 * cam.zoom;
+          if (y === WORLD_SIZE - 1) {
+            ctx.beginPath();
+            ctx.moveTo(cx - tw / 2, cy + th / 2);
+            ctx.lineTo(cx, cy + th);
+            ctx.lineTo(cx, cy + th + depth);
+            ctx.lineTo(cx - tw / 2, cy + th / 2 + depth);
+            ctx.closePath();
+            ctx.fillStyle = t.terrain === 'water' ? '#1e40af' : '#6c4f3d';
+            ctx.fill();
+            // Lower bedrock stripe
+            ctx.beginPath();
+            ctx.moveTo(cx - tw / 2, cy + th / 2 + depth * 0.55);
+            ctx.lineTo(cx, cy + th + depth * 0.55);
+            ctx.lineTo(cx, cy + th + depth);
+            ctx.lineTo(cx - tw / 2, cy + th / 2 + depth);
+            ctx.closePath();
+            ctx.fillStyle = t.terrain === 'water' ? '#172554' : '#4a3528';
+            ctx.fill();
+          }
+          if (x === WORLD_SIZE - 1) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + th);
+            ctx.lineTo(cx + tw / 2, cy + th / 2);
+            ctx.lineTo(cx + tw / 2, cy + th / 2 + depth);
+            ctx.lineTo(cx, cy + th + depth);
+            ctx.closePath();
+            ctx.fillStyle = t.terrain === 'water' ? '#172554' : '#4f3a2d';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + th + depth * 0.55);
+            ctx.lineTo(cx + tw / 2, cy + th / 2 + depth * 0.55);
+            ctx.lineTo(cx + tw / 2, cy + th / 2 + depth);
+            ctx.lineTo(cx, cy + th + depth);
+            ctx.closePath();
+            ctx.fillStyle = t.terrain === 'water' ? '#0f172a' : '#36261d';
+            ctx.fill();
+          }
+        }
+
+        // Base terrain fill
+        const season = getSeason(state.month).id;
+        let gCol = '#58a846';
+        if (t.terrain === 'grass') {
+          const checker = (x + y) % 2 === 0;
+          if (season === 'winter') {
+            gCol = state.night ? (checker ? '#8fa1b5' : '#8597ab') : (checker ? '#eef2f6' : '#e2e8f0');
+          } else if (season === 'autumn') {
+            gCol = checker ? '#9ab04c' : '#8fa544';
+          } else if (season === 'spring') {
+            gCol = checker ? '#67b84f' : '#5dac47';
+          } else {
+            // Classic TheoTown crisp alternating meadow grass!
+            gCol = checker ? '#5ca844' : '#539c3d';
+          }
+        } else if (t.terrain === 'sand') {
+          gCol = season === 'winter' ? '#cbd5e1' : '#e2c785';
+        } else if (t.terrain === 'water') {
+          if (season === 'winter') {
+            gCol = state.night ? '#334155' : '#93c5fd';
+          } else {
+            const wave = Math.sin(time * 2.5 + x * 0.8 + y * 0.6) * 8;
+            gCol = state.night ? '#16356b' : `rgb(${36 + wave}, ${134 + wave}, 214)`;
+          }
+        }
+
+        // Overlay tinting
+        if (state.overlay === 'happy' && (t.type === 'res' || t.type === 'com' || t.type === 'ind')) {
+          gCol = t.happy >= 75 ? '#22c55e' : (t.happy >= 50 ? '#eab308' : '#ef4444');
+        } else if (state.overlay === 'utility' && (t.type === 'res' || t.type === 'com' || t.type === 'ind')) {
+          gCol = (t.hasPower && t.hasWater && t.hasRoad) ? '#0ea5e9' : '#f43f5e';
+        }
+
+        // Unexplored Fog of War tile
+        if (t.explored === false) {
+          const fogCol = state.night ? '#1e293b' : '#cbd5e1';
+          const fogStroke = state.night ? 'rgba(255,255,255,0.08)' : 'rgba(100,116,139,0.35)';
+          drawDiamond(cx, cy, tw, th, fogCol, fogStroke);
+          // Drifting soft cloud puffs over frontier
+          const drift = Math.sin(time * 0.9 + x * 0.7 + y * 0.5) * 2.2 * cam.zoom;
+          ctx.fillStyle = state.night ? 'rgba(51,65,85,0.72)' : 'rgba(226,232,240,0.68)';
+          ctx.beginPath();
+          ctx.arc(cx - 6 * cam.zoom + drift, cy + th * 0.46, 7.2 * cam.zoom, 0, Math.PI * 2);
+          ctx.arc(cx + 5 * cam.zoom + drift, cy + th * 0.50, 6.4 * cam.zoom, 0, Math.PI * 2);
+          ctx.arc(cx + drift, cy + th * 0.40, 5.5 * cam.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = state.night ? 'rgba(100,116,139,0.45)' : 'rgba(255,255,255,0.62)';
+          ctx.beginPath();
+          ctx.arc(cx - 2 * cam.zoom + drift, cy + th * 0.41, 4.5 * cam.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          if (hoverTile && hoverTile.x === x && hoverTile.y === y) {
+            drawDiamond(cx, cy, tw, th, 'rgba(56,189,248,0.28)', '#38bdf8');
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `700 ${Math.max(9, Math.round(11 * cam.zoom))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(`🧭 $${getExploreCost()}`, cx, cy + th * 0.58);
+          }
+          continue;
+        }
+
+        const gridStroke = state.night ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.09)';
+        drawDiamond(cx, cy, tw, th, gCol, gridStroke);
+
+        // Terrain micro-details (meadow flowers, sand pebbles, water glints)
+        const hz = cam.zoom;
+        if (t.terrain === 'water') {
+          const sh = Math.sin(time * 2.2 + x * 1.1 + y * 0.9);
+          if (sh > 0.25) {
+            ctx.strokeStyle = state.night ? 'rgba(147,197,253,0.35)' : 'rgba(224,242,254,0.72)';
+            ctx.lineWidth = Math.max(1, 1.3 * hz);
+            ctx.beginPath();
+            ctx.moveTo(cx - 6 * hz + sh * 3 * hz, cy + th * 0.48);
+            ctx.lineTo(cx + 4 * hz + sh * 3 * hz, cy + th * 0.48);
+            ctx.stroke();
+          }
+        } else if (t.terrain === 'sand' && t.type === 'empty') {
+          ctx.fillStyle = 'rgba(180, 140, 75, 0.42)';
+          ctx.fillRect(cx - 5 * hz, cy + th * 0.44, 2 * hz, 1.5 * hz);
+          ctx.fillRect(cx + 6 * hz, cy + th * 0.56, 1.8 * hz, 1.4 * hz);
+        } else if (t.terrain === 'grass' && t.type === 'empty') {
+          if (t.variant === 0) {
+            // Tiny meadow flowers
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(cx - 7 * hz, cy + th * 0.46, 1.4 * hz, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(cx + 5 * hz, cy + th * 0.58, 1.3 * hz, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (t.variant === 2) {
+            // Grass tufts
+            ctx.strokeStyle = 'rgba(22, 101, 52, 0.45)';
+            ctx.lineWidth = Math.max(0.8, 1.1 * hz);
+            ctx.beginPath();
+            ctx.moveTo(cx + 2 * hz, cy + th * 0.54);
+            ctx.lineTo(cx + 0.5 * hz, cy + th * 0.44);
+            ctx.moveTo(cx + 2 * hz, cy + th * 0.54);
+            ctx.lineTo(cx + 4 * hz, cy + th * 0.45);
+            ctx.stroke();
+          }
+        }
+
+        // Render glistening crystalline ore deposit veins with rarity aura
+        if (t.ore && ORES[t.ore] && (t.type === 'empty' || t.type === 'tree')) {
+          const oc = ORES[t.ore].color;
+          const rObj = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
+          if (rObj.glow) {
+            const pulse = 1 + Math.sin(time * 3.2 + x + y) * 0.14;
+            ctx.fillStyle = rObj.glow;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + th * 0.52, 15 * hz * pulse, 8 * hz * pulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Dark rock base
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + th * 0.54, 11 * hz, 5.5 * hz, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Metallic crystal clusters
+          ctx.fillStyle = oc;
+          ctx.beginPath();
+          ctx.arc(cx - 6 * hz, cy + th * 0.51, 3.8 * hz, 0, Math.PI * 2);
+          ctx.arc(cx + 5 * hz, cy + th * 0.45, 4.4 * hz, 0, Math.PI * 2);
+          ctx.arc(cx + 1 * hz, cy + th * 0.60, 3.2 * hz, 0, Math.PI * 2);
+          ctx.fill();
+          // Sparkle glint
+          const sp = 0.4 + 0.6 * Math.abs(Math.sin(time * 2.8 + x + y));
+          ctx.fillStyle = `rgba(255,255,255,${sp.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(cx + 4 * hz, cy + th * 0.42, 1.4 * hz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Road / Avenue / Highway & Bridge
+        if (isRoad(x, y)) {
+          drawRoadTile(x, y, cx, cy, tw, th, t.type === 'bridge', t.type);
+        }
+
+        // Player-designated Zone empty pad with Ж / К / П badge & scaffolding when building!
+        if ((t.type === 'res' || t.type === 'com' || t.type === 'ind') && t.level === 0) {
+          const padCol = t.type === 'res' ? 'rgba(74, 222, 128, 0.44)'
+            : (t.type === 'com' ? 'rgba(96, 165, 250, 0.44)' : 'rgba(251, 191, 36, 0.44)');
+          const padBorder = t.type === 'res' ? '#16a34a' : (t.type === 'com' ? '#2563eb' : '#d97706');
+          drawDiamond(cx, cy + th * 0.08, tw * 0.84, th * 0.84, padCol, padBorder);
+          // Construction scaffolding when residents are actively building (growth >= 0.25)
+          if (t.growth >= 0.25) {
+            const z = cam.zoom;
+            const sh = Math.min(12, 4 + t.growth * 10) * z;
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = Math.max(1, 1.4 * z);
+            ctx.strokeRect(cx - 7 * z, cy + th * 0.45 - sh, 14 * z, sh);
+            ctx.beginPath();
+            ctx.moveTo(cx - 7 * z, cy + th * 0.45 - sh);
+            ctx.lineTo(cx + 7 * z, cy + th * 0.45);
+            ctx.stroke();
+          } else {
+            const zLbl = t.type === 'res' ? 'Ж' : (t.type === 'com' ? 'К' : 'П');
+            ctx.fillStyle = padBorder;
+            ctx.font = `800 ${Math.max(9, Math.round(11 * cam.zoom))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(zLbl, cx, cy + th * 0.58);
+          }
+        }
+
+        // Draw buildings / trees
+        drawTileEntity(t, x, y, cx, cy + th * 0.72, tw, th);
+
+        // Selection & hover highlight
+        if (selectedTile && selectedTile.x === x && selectedTile.y === y) {
+          drawDiamond(cx, cy, tw, th, 'rgba(56, 189, 248, 0.25)', '#38bdf8');
+        } else if (hoverTile && hoverTile.x === x && hoverTile.y === y) {
+          const hCol = activeTool === 'bulldoze' ? 'rgba(248, 113, 113, 0.35)' : 'rgba(255, 255, 255, 0.26)';
+          const hStr = activeTool === 'bulldoze' ? '#ef4444' : '#ffffff';
+          drawDiamond(cx, cy, tw, th, hCol, hStr);
+        }
+      }
+    }
+
+    // Draw cars & pedestrians
+    drawCars(tw, th);
+    drawPeople(tw, th);
+
+    // Draw Particles
+    drawParticles(tw, th);
+
+    // Gentle falling snow in Winter!
+    if (getSeason(state.month).id === 'winter') {
+      ctx.fillStyle = state.night ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.88)';
+      for (let i = 0; i < 46; i++) {
+        const fx = ((i * 197 + time * 24 + Math.sin(time + i) * 18) % cw + cw) % cw;
+        const fy = ((i * 113 + time * 42) % ch + ch) % ch;
+        ctx.beginPath();
+        ctx.arc(fx, fy, (i % 3 === 0) ? 2.1 : 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw night atmospheric tint + building glows already drawn via bright windows
+    if (state.night) {
+      ctx.fillStyle = 'rgba(8, 15, 38, 0.26)';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // Active fire flames on burning buildings
+    drawFires(tw, th);
+
+    // Level badges above Level 4+ buildings
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.max(8, Math.round(9.5 * cam.zoom))}px Inter, sans-serif`;
+    for (const [key, t] of state.tileMap.entries()) {
+      if ((t.type === 'res' || t.type === 'com' || t.type === 'ind') && t.level >= 4) {
+        const [x, y] = key.split(',').map(Number);
+        const p = gridToScreen(x + 0.5, y + 0.5);
+        const by = p.y - (52 + Math.min(20, t.level - 3) * 3) * cam.zoom;
+        ctx.fillStyle = 'rgba(15,23,42,0.75)';
+        ctx.beginPath();
+        ctx.arc(p.x, by, 7 * cam.zoom, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(t.level, p.x, by + 3 * cam.zoom);
+      }
+    }
+
+    // Warning icons above deprived zones
+    drawWarnings(tw, th);
+
+    // Floating texts
+    drawFloatingTexts();
+
+    requestAnimationFrame(render);
+  }
+
+  function drawRoadTile(x, y, cx, cy, tw, th, isBridge, roadType = 'road') {
+    if (isBridge) {
+      const bCol = state.era === 1 ? '#8b5a2b' : '#64748b';
+      const bStr = state.era === 1 ? '#d4a373' : '#cbd5e1';
+      drawDiamond(cx, cy, tw, th, bCol, bStr);
+      // Stone bridge piers & side railing accents
+      ctx.strokeStyle = state.era === 1 ? '#fde68a' : '#e2e8f0';
+      ctx.lineWidth = Math.max(1.4, 2 * cam.zoom);
+      ctx.beginPath();
+      ctx.moveTo(cx - tw * 0.36, cy + th * 0.32);
+      ctx.lineTo(cx, cy + th * 0.14);
+      ctx.moveTo(cx, cy + th * 0.86);
+      ctx.lineTo(cx + tw * 0.36, cy + th * 0.68);
+      ctx.stroke();
+    } else if (roadType === 'highway') {
+      drawDiamond(cx, cy + th * 0.02, tw * 0.96, th * 0.96, '#cbd5e1', null);
+      drawDiamond(cx, cy + th * 0.06, tw * 0.88, th * 0.88, '#1e293b', '#facc15');
+    } else if (roadType === 'avenue') {
+      drawDiamond(cx, cy + th * 0.02, tw * 0.96, th * 0.96, '#d1d5db', null);
+      drawDiamond(cx, cy + th * 0.07, tw * 0.86, th * 0.86, '#334155', '#38bdf8');
+    } else if (state.era === 1) {
+      // Era I: Cozy dirt trail with pebbles
+      drawDiamond(cx, cy + th * 0.05, tw * 0.88, th * 0.88, '#b08968', '#9c6644');
+      ctx.fillStyle = 'rgba(127, 85, 57, 0.35)';
+      ctx.beginPath();
+      ctx.arc(cx - 6 * cam.zoom, cy + th * 0.48, 1.6 * cam.zoom, 0, Math.PI * 2);
+      ctx.arc(cx + 8 * cam.zoom, cy + th * 0.56, 1.3 * cam.zoom, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (state.era === 2) {
+      // Era II: Cobblestone road
+      drawDiamond(cx, cy + th * 0.04, tw * 0.90, th * 0.90, '#6b7280', '#9ca3af');
+      ctx.fillStyle = 'rgba(229, 231, 235, 0.18)';
+      ctx.fillRect(cx - 5 * cam.zoom, cy + th * 0.42, 4 * cam.zoom, 2 * cam.zoom);
+      ctx.fillRect(cx + 3 * cam.zoom, cy + th * 0.52, 4 * cam.zoom, 2 * cam.zoom);
+    } else {
+      // Era III-IV: Crisp TheoTown asphalt road with light sidewalk curb & edge
+      drawDiamond(cx, cy + th * 0.02, tw * 0.96, th * 0.96, '#cbd5e1', 'rgba(15,23,42,0.22)');
+      drawDiamond(cx, cy + th * 0.09, tw * 0.82, th * 0.82, '#2d3748', '#475569');
+    }
+
+    const center = { x: cx, y: cy + th / 2 };
+    if (state.era >= 3) {
+      ctx.strokeStyle = state.night ? '#fde68a' : '#e2e8f0';
+      ctx.lineWidth = Math.max(1.2, 1.8 * cam.zoom);
+      ctx.setLineDash([4 * cam.zoom, 4 * cam.zoom]);
+      const dirs = [
+        { dx: -1, dy: 0, ox: -tw / 4, oy: -th / 4 },
+        { dx: 1,  dy: 0, ox: tw / 4,  oy: th / 4 },
+        { dx: 0,  dy: -1, ox: tw / 4, oy: -th / 4 },
+        { dx: 0,  dy: 1, ox: -tw / 4, oy: th / 4 }
+      ];
+      for (const d of dirs) {
+        if (isRoad(x + d.dx, y + d.dy)) {
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(center.x + d.ox, center.y + d.oy);
+          ctx.stroke();
+        }
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Lantern / Streetlight pole
+    if ((x + y) % 2 === 0 && (state.era >= 2 || state.night)) {
+      const lx = cx + tw * 0.22;
+      const ly = cy + th * 0.42;
+      ctx.strokeStyle = state.era === 1 ? '#78350f' : '#1e293b';
+      ctx.lineWidth = Math.max(1, 1.6 * cam.zoom);
+      ctx.beginPath();
+      ctx.moveTo(lx, ly + 2 * cam.zoom);
+      ctx.lineTo(lx, ly - 8 * cam.zoom);
+      ctx.stroke();
+      if (state.night) {
+        ctx.beginPath();
+        ctx.arc(lx, ly - 8 * cam.zoom, 6 * cam.zoom, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(lx, ly - 8 * cam.zoom, 1.8 * cam.zoom, 0, Math.PI * 2);
+      ctx.fillStyle = state.night ? '#fef08a' : '#e2e8f0';
+      ctx.fill();
+    }
+  }
+
+  function drawPitchedRoof(cx, topY, wRatio, roofH, colLeft, colRight, tw, th) {
+    const bw = tw * wRatio;
+    const bh = th * wRatio;
+    const apexY = topY - roofH;
+    const outCol = 'rgba(15, 23, 42, 0.38)';
+    // Left sunlit slope
+    ctx.beginPath();
+    ctx.moveTo(cx - bw / 2, topY + bh * 0.5);
+    ctx.lineTo(cx, topY + bh);
+    ctx.lineTo(cx, apexY + bh * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = colLeft;
+    ctx.fill();
+    ctx.strokeStyle = outCol;
+    ctx.lineWidth = Math.max(0.7, 0.9 * cam.zoom);
+    ctx.stroke();
+    // Right shaded slope
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + bh);
+    ctx.lineTo(cx + bw / 2, topY + bh * 0.5);
+    ctx.lineTo(cx, apexY + bh * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = colRight;
+    ctx.fill();
+    ctx.strokeStyle = outCol;
+    ctx.lineWidth = Math.max(0.7, 0.9 * cam.zoom);
+    ctx.stroke();
+    // Back cap
+    ctx.beginPath();
+    ctx.moveTo(cx - bw / 2, topY + bh * 0.5);
+    ctx.lineTo(cx, topY);
+    ctx.lineTo(cx + bw / 2, topY + bh * 0.5);
+    ctx.lineTo(cx, apexY + bh * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = shade(colRight, -18);
+    ctx.fill();
+  }
+
+  function drawTileEntity(t, x, y, cx, by, tw, th) {
+    const z = cam.zoom;
+    const winCol = state.night ? '#fef08a' : 'rgba(186, 230, 253, 0.9)';
+
+    if (t.type === 'tree') {
+      // Soft ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.20)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 3 * z, by + 1 * z, 7.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#6b3e26';
+      ctx.fillRect(cx - 1.8 * z, by - 7 * z, 3.6 * z, 8 * z);
+      if (t.variant % 2 === 0) {
+        // Layered conifer pine tree
+        const c1 = state.night ? '#064e3b' : '#14532d';
+        const c2 = state.night ? '#065f46' : '#15803d';
+        const c3 = state.night ? '#047857' : '#22c55e';
+        ctx.fillStyle = c1;
+        ctx.beginPath(); ctx.moveTo(cx - 9 * z, by - 5 * z); ctx.lineTo(cx, by - 18 * z); ctx.lineTo(cx + 9 * z, by - 5 * z); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c2;
+        ctx.beginPath(); ctx.moveTo(cx - 7 * z, by - 11 * z); ctx.lineTo(cx, by - 23 * z); ctx.lineTo(cx + 7 * z, by - 11 * z); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c3;
+        ctx.beginPath(); ctx.moveTo(cx - 4.5 * z, by - 17 * z); ctx.lineTo(cx, by - 27 * z); ctx.lineTo(cx + 4.5 * z, by - 17 * z); ctx.closePath(); ctx.fill();
+      } else {
+        // Lush multi-lobed oak tree
+        ctx.beginPath(); ctx.arc(cx, by - 12 * z, 8.8 * z, 0, Math.PI * 2);
+        ctx.fillStyle = state.night ? '#166534' : '#15803d'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 3.5 * z, by - 15 * z, 5.2 * z, 0, Math.PI * 2);
+        ctx.fillStyle = state.night ? '#15803d' : '#22c55e'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 4 * z, by - 11 * z, 4.4 * z, 0, Math.PI * 2);
+        ctx.fillStyle = state.night ? '#14532d' : '#16a34a'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 2 * z, by - 18 * z, 3.2 * z, 0, Math.PI * 2);
+        ctx.fillStyle = state.night ? '#22c55e' : '#4ade80'; ctx.fill();
+      }
+      return;
+    }
+
+    if (t.type === 'res' && t.level > 0) {
+      if (t.level === 1) {
+        // Era I: Древнерусская изба (log cabin with carved roof & log stripes)
+        // Era II+: Купеческий / современный домик
+        const wallL = state.era === 1 ? '#b07d48' : (state.era === 2 ? '#f5efe6' : '#f8fafc');
+        const wallR = state.era === 1 ? '#8d5f32' : (state.era === 2 ? '#e2d7c5' : '#e2e8f0');
+        const roofL = state.era === 1 ? '#92400e' : (state.era === 2 ? '#15803d' : ['#dc2626', '#ea580c', '#0284c7', '#16a34a'][t.variant % 4]);
+        const roofR = shade(roofL, -24);
+        const h = 14 * z;
+        drawIsoBox(cx, by, 0.58, h, wallL, wallL, wallR, tw, th, state.night ? '#fde047' : (state.era === 1 ? '#7c2d12' : '#bae6fd'), 1);
+        // Horizontal log texture lines in Ancient Rus
+        if (state.era === 1) {
+          ctx.strokeStyle = 'rgba(69, 39, 19, 0.45)';
+          ctx.lineWidth = Math.max(0.7, 1 * z);
+          for (let lg = 3; lg <= 11; lg += 3.5) {
+            ctx.beginPath();
+            ctx.moveTo(cx - tw * 0.28, by - th * 0.14 - lg * z);
+            ctx.lineTo(cx, by - lg * z);
+            ctx.stroke();
+          }
+        }
+        // Tiny wooden door
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(cx - 6 * z, by - 6 * z, 4 * z, 6.5 * z);
+        // Pitched gable roof
+        const bh = th * 0.58;
+        drawPitchedRoof(cx, by - bh / 2 - h, 0.64, 12 * z, roofL, roofR, tw, th);
+        // Carved ridge ornament (конёк) on Ancient Rus izba roof
+        if (state.era === 1) {
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = Math.max(1, 1.4 * z);
+          ctx.beginPath();
+          ctx.moveTo(cx - 2 * z, by - bh / 2 - h - 10 * z);
+          ctx.lineTo(cx + 2 * z, by - bh / 2 - h - 10 * z);
+          ctx.stroke();
+        }
+        // Chimney + occasional smoke
+        drawIsoBox(cx + 6 * z, by - h - 5 * z, 0.11, 7 * z, '#78716c', '#a8a29e', '#57534e', tw, th);
+        if (Math.random() < 0.015) addSmoke(x + 0.55, y + 0.42);
+        // Garden bush
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(cx - 12 * z, by - 1 * z, 3.2 * z, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.level === 2) {
+        // Detailed Townhouse / Apartment block with cornice, windows, door awning & balcony
+        const wallL = ['#fef3c7', '#e0f2fe', '#fce7f3', '#f1f5f9'][t.variant % 4];
+        const wallR = shade(wallL, -22);
+        const roofCol = ['#b91c1c', '#1d4ed8', '#334155', '#0f766e'][t.variant % 4];
+        const h = 29 * z;
+        drawIsoBox(cx, by, 0.66, h, roofCol, wallL, wallR, tw, th, winCol, 2);
+        // Entrance door & awning
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(cx - 8 * z, by - 7 * z, 5 * z, 7 * z);
+        ctx.fillStyle = roofCol;
+        ctx.fillRect(cx - 9.5 * z, by - 8 * z, 8 * z, 2.2 * z);
+        // Pitched trim or rooftop box
+        drawIsoBox(cx, by - h - 1 * z, 0.34, 4.5 * z, shade(roofCol, 15), shade(roofCol, -10), shade(roofCol, -24), tw, th);
+        // Tiny side balcony bar
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = Math.max(1, 1.2 * z);
+        ctx.beginPath();
+        ctx.moveTo(cx + 3 * z, by - 14 * z);
+        ctx.lineTo(cx + 12 * z, by - 19 * z);
+        ctx.stroke();
+      } else {
+        // High-rise residential tower with rooftop garden & antenna
+        const h = 50 * z;
+        drawIsoBox(cx, by, 0.72, h, '#cbd5e1', '#f1f5f9', '#94a3b8', tw, th, winCol, 5);
+        // Rooftop parapet & greenery
+        drawIsoBox(cx, by - h, 0.56, 4 * z, '#22c55e', '#16a34a', '#15803d', tw, th);
+        drawIsoBox(cx + 4 * z, by - h - 2 * z, 0.22, 6 * z, '#e2e8f0', '#94a3b8', '#64748b', tw, th);
+        // Antenna
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1, 1.5 * z);
+        ctx.beginPath();
+        ctx.moveTo(cx + 4 * z, by - h - 7 * z);
+        ctx.lineTo(cx + 4 * z, by - h - 17 * z);
+        ctx.stroke();
+        if (state.night) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(cx + 4 * z, by - h - 17 * z, 1.8 * z, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return;
+    }
+
+    if (t.type === 'com' && t.level > 0) {
+      if (t.level === 1) {
+        // Era I: Деревянное торжище с красным навесом | Era II+: Магазин
+        const h = state.era === 1 ? 15 * z : 18 * z;
+        const tTop = state.era === 1 ? '#b91c1c' : (state.era === 2 ? '#15803d' : '#2563eb');
+        const tWallL = state.era === 1 ? '#c6935c' : (state.era === 2 ? '#fef3c7' : '#eff6ff');
+        const tWallR = state.era === 1 ? '#a47148' : (state.era === 2 ? '#fde68a' : '#bfdbfe');
+        drawIsoBox(cx, by, 0.64, h, tTop, tWallL, tWallR, tw, th, winCol, 1);
+        if (state.era === 1) {
+          drawPitchedRoof(cx, by - th * 0.64 / 2 - h, 0.68, 9 * z, '#b91c1c', '#991b1b', tw, th);
+        }
+        // Striped market awning
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(cx - 10 * z, by - 7.5 * z, 9 * z, 3 * z);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(cx - 7 * z, by - 7.5 * z, 3 * z, 3 * z);
+        // Signboard on roof
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(cx - 5 * z, by - h - 4 * z, 10 * z, 3.5 * z);
+      } else if (t.level === 2) {
+        const h = 34 * z;
+        drawIsoBox(cx, by, 0.70, h, '#1e40af', '#93c5fd', '#3b82f6', tw, th, winCol, 3);
+        drawIsoBox(cx, by - h, 0.38, 5 * z, '#60a5fa', '#2563eb', '#1d4ed8', tw, th);
+        // Glowing sign strip
+        ctx.fillStyle = state.night ? '#38bdf8' : '#fef08a';
+        ctx.fillRect(cx - 8 * z, by - h + 4 * z, 6 * z, 2.2 * z);
+      } else {
+        // Glass skyscraper with spire
+        const h = 60 * z;
+        drawIsoBox(cx, by, 0.74, h, '#38bdf8', '#7dd3fc', '#0284c7', tw, th, state.night ? '#fef9c3' : '#e0f2fe', 6);
+        drawIsoBox(cx, by - h, 0.44, 9 * z, '#bae6fd', '#38bdf8', '#0369a1', tw, th);
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = Math.max(1.2, 2 * z);
+        ctx.beginPath();
+        ctx.moveTo(cx, by - h - 9 * z);
+        ctx.lineTo(cx, by - h - 22 * z);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    if (t.type === 'mine') {
+      const oc = (t.ore && ORES[t.ore]) ? ORES[t.ore].color : '#94a3b8';
+      // Mine shed & dark shaft
+      drawIsoBox(cx, by, 0.70, 14 * z, '#57534e', '#78716c', '#44403c', tw, th);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 7 * z, by - 9 * z, 7 * z, 9 * z);
+      // Steel headframe tower
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = Math.max(1.4, 2 * z);
+      ctx.beginPath();
+      ctx.moveTo(cx + 2 * z, by - 6 * z);
+      ctx.lineTo(cx + 8 * z, by - 26 * z);
+      ctx.lineTo(cx + 14 * z, by - 6 * z);
+      ctx.stroke();
+      // Warm pulsing mine entrance lantern
+      const mg = 0.55 + 0.35 * Math.sin(time * 5 + x);
+      ctx.fillStyle = `rgba(254, 240, 138, ${mg.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(cx - 3.5 * z, by - 8 * z, 2.2 * z, 0, Math.PI * 2);
+      ctx.fill();
+      const mRar = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
+      if (mRar.glow) {
+        ctx.fillStyle = mRar.glow;
+        ctx.beginPath();
+        ctx.ellipse(cx - 8 * z, by - 2 * z, 9 * z, 5 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Glittering ore heap
+      ctx.fillStyle = oc;
+      ctx.beginPath();
+      ctx.arc(cx - 10 * z, by - 2 * z, 4.5 * z, 0, Math.PI * 2);
+      ctx.arc(cx - 6 * z, by - 4 * z, 3.2 * z, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.arc(cx - 8 * z, by - 4 * z, 1.2 * z, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'ind' && t.level > 0) {
+      const h = (15 + t.level * 7) * z;
+      drawIsoBox(cx, by, 0.72, h, '#78350f', '#fbbf24', '#d97706', tw, th, null, 0);
+      // Loading bay door
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(cx - 9 * z, by - 7 * z, 7 * z, 7 * z);
+      // Dual chimneys
+      drawIsoBox(cx + 8 * z, by - 4 * z, 0.14, h + 13 * z, '#475569', '#64748b', '#334155', tw, th);
+      if (t.level >= 2) {
+        drawIsoBox(cx + 1 * z, by - 6 * z, 0.13, h + 10 * z, '#475569', '#64748b', '#334155', tw, th);
+      }
+      if (Math.random() < 0.035) addSmoke(x + 0.6, y + 0.4);
+      return;
+    }
+
+    if (t.type === 'power') {
+      drawIsoBox(cx, by, 0.74, 24 * z, '#475569', '#94a3b8', '#64748b', tw, th, '#fde047', 1);
+      drawIsoBox(cx - 8 * z, by - 2 * z, 0.2, 42 * z, '#ef4444', '#e2e8f0', '#cbd5e1', tw, th);
+      drawIsoBox(cx + 8 * z, by - 2 * z, 0.2, 38 * z, '#ef4444', '#e2e8f0', '#cbd5e1', tw, th);
+      if (Math.random() < 0.06) addSmoke(x + 0.35, y + 0.35);
+      return;
+    }
+
+    if (t.type === 'solar') {
+      if (state.era === 1) {
+        // Era I: Cozy rotating wooden windmill!
+        drawIsoBox(cx, by, 0.36, 18 * z, '#92400e', '#d97706', '#b45309', tw, th);
+        const angle = time * 1.1 + x + y;
+        ctx.save();
+        ctx.translate(cx, by - 16 * z);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = Math.max(1.5, 2.5 * z);
+        for (let b = 0; b < 4; b++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -13 * z);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
+          ctx.fillRect(0.5 * z, -12 * z, 3.5 * z, 8 * z);
+        }
+        ctx.restore();
+      } else {
+        drawIsoBox(cx, by, 0.72, 6 * z, '#0284c7', '#1e3a8a', '#1d4ed8', tw, th);
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = Math.max(1, z);
+        ctx.beginPath();
+        ctx.moveTo(cx - tw * 0.22, by - th * 0.35);
+        ctx.lineTo(cx + tw * 0.22, by - th * 0.35);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    if (t.type === 'water') {
+      if (state.era === 1) {
+        // Era I: Village stone well with wooden roof
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.ellipse(cx, by - 3 * z, 9 * z, 5 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.ellipse(cx, by - 4 * z, 6.2 * z, 3.2 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = Math.max(1.4, 2 * z);
+        ctx.beginPath();
+        ctx.moveTo(cx - 6 * z, by - 4 * z);
+        ctx.lineTo(cx - 6 * z, by - 16 * z);
+        ctx.moveTo(cx + 6 * z, by - 4 * z);
+        ctx.lineTo(cx + 6 * z, by - 16 * z);
+        ctx.stroke();
+        drawPitchedRoof(cx, by - 20 * z, 0.44, 7 * z, '#b45309', '#92400e', tw, th);
+      } else {
+        // Steel water tower
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1.5, 2.2 * z);
+        ctx.beginPath();
+        ctx.moveTo(cx - 7 * z, by);
+        ctx.lineTo(cx - 4 * z, by - 18 * z);
+        ctx.moveTo(cx + 7 * z, by);
+        ctx.lineTo(cx + 4 * z, by - 18 * z);
+        ctx.stroke();
+        drawIsoBox(cx, by - 14 * z, 0.46, 15 * z, '#0ea5e9', '#38bdf8', '#0284c7', tw, th);
+      }
+      return;
+    }
+
+    if (t.type === 'park') {
+      if (state.era === 1) {
+        // Village square with cozy animated campfire
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(cx, by - 2 * z, 11 * z, 5.5 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const flick = Math.sin(time * 9 + x) * 1.4 * z;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(cx, by - 5 * z, 4.5 * z + flick * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, by - 6 * z - flick * 0.3, 2.5 * z, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Fountain center
+        ctx.beginPath();
+        ctx.ellipse(cx, by - 3 * z, 10 * z, 5 * z, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        const jet = Math.sin(time * 5) * 1.5 * z;
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(cx, by - 7 * z - jet, 2.2 * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(cx - 11 * z, by - 10 * z, 6 * z, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + 11 * z, by - 10 * z, 5.5 * z, 0, Math.PI * 2);
+      ctx.fillStyle = '#16a34a';
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'fire') {
+      drawIsoBox(cx, by, 0.72, 22 * cam.zoom, '#b91c1c', '#ef4444', '#dc2626', tw, th, '#fef08a', 1);
+      drawIsoBox(cx, by - 22 * cam.zoom, 0.34, 8 * cam.zoom, '#fca5a5', '#f87171', '#ef4444', tw, th);
+      return;
+    }
+
+    if (t.type === 'nuclear') {
+      drawIsoBox(cx, by, 0.78, 18 * z, '#94a3b8', '#cbd5e1', '#64748b', tw, th);
+      // Cooling tower
+      drawIsoBox(cx - 6 * z, by - 4 * z, 0.34, 44 * z, '#e2e8f0', '#f8fafc', '#cbd5e1', tw, th);
+      drawIsoBox(cx + 9 * z, by - 2 * z, 0.28, 30 * z, '#fde047', '#facc15', '#eab308', tw, th);
+      if (Math.random() < 0.06) addSmoke(x + 0.35, y + 0.4);
+      return;
+    }
+
+    if (t.type === 'pump') {
+      drawIsoBox(cx, by, 0.72, 22 * z, '#0284c7', '#38bdf8', '#0369a1', tw, th, '#e0f2fe', 1);
+      drawIsoBox(cx + 6 * z, by - 2 * z, 0.28, 30 * z, '#0ea5e9', '#7dd3fc', '#0284c7', tw, th);
+      return;
+    }
+
+    if (t.type === 'mall') {
+      drawIsoBox(cx, by, 0.82, 26 * z, '#38bdf8', '#e0f2fe', '#7dd3fc', tw, th, state.night ? '#fef08a' : '#bae6fd', 2);
+      drawIsoBox(cx, by - 26 * z, 0.56, 6 * z, '#f43f5e', '#fb7185', '#e11d48', tw, th);
+      return;
+    }
+
+    if (t.type === 'plaza') {
+      drawDiamond(cx, by - th * 0.68, tw * 0.9, th * 0.9, '#e2e8f0', '#94a3b8');
+      ctx.beginPath();
+      ctx.ellipse(cx, by - 4 * z, 11 * z, 5.5 * z, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fill();
+      drawIsoBox(cx, by - 6 * z, 0.14, 18 * z, '#facc15', '#fde047', '#eab308', tw, th);
+      return;
+    }
+
+    if (t.type === 'police') {
+      drawIsoBox(cx, by, 0.72, 22 * z, '#1e3a8a', '#3b82f6', '#1d4ed8', tw, th, '#e0f2fe', 2);
+      ctx.fillStyle = state.night ? '#60a5fa' : '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, by - 26 * z, 3.2 * z, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'chronicle') {
+      // Древнерусская школа летописцев (высокий терем с янтарными окнами)
+      drawIsoBox(cx, by, 0.72, 18 * z, '#92400e', '#c6935c', '#a47148', tw, th, '#fef08a', 1);
+      drawPitchedRoof(cx, by - th * 0.72 / 2 - 18 * z, 0.74, 13 * z, '#b45309', '#78350f', tw, th);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(cx, by - 30 * z, 2.2 * z, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'library') {
+      // Классическая библиотека с колоннами и зелёным куполом
+      drawIsoBox(cx, by, 0.76, 20 * z, '#0f766e', '#f8fafc', '#e2e8f0', tw, th, winCol, 2);
+      // Column accents
+      ctx.fillStyle = '#cbd5e1';
+      for (let c = -9; c <= -1; c += 4) {
+        ctx.fillRect(cx + c * z, by - 14 * z, 1.8 * z, 13 * z);
+      }
+      // Dome
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath();
+      ctx.arc(cx, by - 22 * z, 8 * z, Math.PI, 0);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'academy') {
+      // Современный НИИ / Технопарк со стеклянным куполом
+      drawIsoBox(cx, by, 0.84, 24 * z, '#0284c7', '#e0f2fe', '#bae6fd', tw, th, state.night ? '#7dd3fc' : '#38bdf8', 2);
+      ctx.fillStyle = state.night ? 'rgba(56,189,248,0.85)' : 'rgba(14,165,233,0.8)';
+      ctx.beginPath();
+      ctx.arc(cx, by - 25 * z, 10 * z, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(cx, by - 36 * z, 2.5 * z, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'bathhouse') {
+      drawIsoBox(cx, by, 0.62, 13 * z, '#92400e', '#b07d48', '#8d5f32', tw, th, '#fef08a', 1);
+      drawPitchedRoof(cx, by - th * 0.62 / 2 - 13 * z, 0.66, 9 * z, '#b45309', '#78350f', tw, th);
+      if (Math.random() < 0.08) addSmoke(x + 0.5, y + 0.5);
+      return;
+    }
+    if (t.type === 'boiler') {
+      drawIsoBox(cx, by, 0.72, 20 * z, '#991b1b', '#dc2626', '#b91c1c', tw, th, '#fde047', 1);
+      drawIsoBox(cx + 7 * z, by - 2 * z, 0.18, 36 * z, '#475569', '#64748b', '#334155', tw, th);
+      if (Math.random() < 0.07) addSmoke(x + 0.6, y + 0.4);
+      return;
+    }
+    if (t.type === 'geo') {
+      drawIsoBox(cx, by, 0.76, 22 * z, '#ea580c', '#fed7aa', '#fdba74', tw, th, '#fef08a', 2);
+      drawIsoBox(cx - 6 * z, by - 2 * z, 0.24, 34 * z, '#f97316', '#cbd5e1', '#94a3b8', tw, th);
+      return;
+    }
+    if (t.type === 'granary') {
+      drawIsoBox(cx, by, 0.66, 15 * z, '#a16207', '#eab308', '#ca8a04', tw, th);
+      drawPitchedRoof(cx, by - th * 0.66 / 2 - 15 * z, 0.70, 9 * z, '#ca8a04', '#a16207', tw, th);
+      return;
+    }
+    if (t.type === 'church') {
+      drawIsoBox(cx, by, 0.74, 24 * z, '#f8fafc', '#ffffff', '#e2e8f0', tw, th, '#fef08a', 2);
+      drawIsoBox(cx, by - 24 * z, 0.34, 14 * z, '#f8fafc', '#f1f5f9', '#cbd5e1', tw, th);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, by - 40 * z, 6.5 * z, Math.PI, 0);
+      ctx.fill();
+      return;
+    }
+    if (t.type === 'theater') {
+      drawIsoBox(cx, by, 0.78, 24 * z, '#7f1d1d', '#fef3c7', '#fde68a', tw, th, winCol, 2);
+      drawPitchedRoof(cx, by - th * 0.78 / 2 - 24 * z, 0.80, 10 * z, '#b91c1c', '#991b1b', tw, th);
+      return;
+    }
+    if (t.type === 'spaceport') {
+      drawIsoBox(cx, by, 0.88, 16 * z, '#475569', '#e2e8f0', '#94a3b8', tw, th, '#38bdf8', 1);
+      // Sleek white rocket on launchpad
+      drawIsoBox(cx, by - 16 * z, 0.18, 38 * z, '#ef4444', '#f8fafc', '#cbd5e1', tw, th);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(cx - 5 * z, by - 52 * z); ctx.lineTo(cx, by - 64 * z); ctx.lineTo(cx + 5 * z, by - 52 * z); ctx.closePath(); ctx.fill();
+      return;
+    }
+    if (t.type === 'school') {
+      drawIsoBox(cx, by, 0.76, 20 * z, '#ea580c', '#fed7aa', '#fdba74', tw, th, winCol, 2);
+      drawPitchedRoof(cx, by - th * 0.76 / 2 - 20 * z, 0.78, 9 * z, '#c2410c', '#9a3412', tw, th);
+      return;
+    }
+
+    if (t.type === 'uni') {
+      drawIsoBox(cx, by, 0.80, 28 * z, '#4c1d95', '#ede9fe', '#c4b5fd', tw, th, winCol, 3);
+      drawIsoBox(cx, by - 28 * z, 0.42, 14 * z, '#7c3aed', '#a78bfa', '#6d28d9', tw, th);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(cx, by - 45 * z, 3 * z, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (t.type === 'clinic') {
+      drawIsoBox(cx, by, 0.72, 28 * cam.zoom, '#f8fafc', '#ffffff', '#e2e8f0', tw, th, '#7dd3fc', 2);
+      // Red cross on roof
+      ctx.fillStyle = '#ef4444';
+      const z = cam.zoom;
+      ctx.fillRect(cx - 6 * z, by - 34 * z, 12 * z, 3.2 * z);
+      ctx.fillRect(cx - 1.6 * z, by - 38.5 * z, 3.2 * z, 12 * z);
+    }
+  }
+
+  function drawCars(tw, th) {
+    const z = cam.zoom;
+    for (const c of cars) {
+      const gx = c.x + (c.tx - c.x) * c.prog;
+      const gy = c.y + (c.ty - c.y) * c.prog;
+      const p = gridToScreen(gx + 0.5, gy + 0.5);
+      const dx = c.tx - c.x;
+      const dy = c.ty - c.y;
+      const dirX = (dx - dy) >= 0 ? 1 : -1;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 1.5 * z, 7.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.era === 1) {
+        // Era I: Detailed wooden cart with wheels & tiny driver
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(p.x - 6 * z, p.y - 4.5 * z, 12 * z, 4.5 * z);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(p.x - 5 * z, p.y - 6 * z, 10 * z, 2 * z);
+        // Wheels
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.arc(p.x - 4 * z, p.y + 0.4 * z, 2 * z, 0, Math.PI * 2);
+        ctx.arc(p.x + 4 * z, p.y + 0.4 * z, 2 * z, 0, Math.PI * 2);
+        ctx.fill();
+        // Tiny driver head
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(p.x + dirX * 2.5 * z, p.y - 8 * z, 1.8 * z, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+
+      // Era II+: Sedan / Taxi / Van / Bus with cabin, windshield, wheels & lights
+      const bodyW = c.kind === 'bus' ? 16 * z : (c.kind === 'van' ? 13.5 * z : 12 * z);
+      const bodyH = c.kind === 'bus' ? 6.5 * z : (c.kind === 'van' ? 6 * z : 4.2 * z);
+
+      // Lower body
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.roundRect(p.x - bodyW / 2, p.y - bodyH - 0.5 * z, bodyW, bodyH, 2 * z);
+      ctx.fill();
+
+      // Cabin / roof
+      if (c.kind === 'sedan' || c.kind === 'taxi') {
+        ctx.fillStyle = shade(c.color, 25);
+        ctx.beginPath();
+        ctx.roundRect(p.x - bodyW * 0.32, p.y - bodyH - 3.6 * z, bodyW * 0.64, 3.8 * z, 1.5 * z);
+        ctx.fill();
+        // Windshield
+        ctx.fillStyle = state.night ? '#fef08a' : '#bae6fd';
+        ctx.fillRect(p.x + dirX * 1 * z - 1.8 * z, p.y - bodyH - 3 * z, 3.6 * z, 2.2 * z);
+        if (c.kind === 'taxi') {
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(p.x - 1.8 * z, p.y - bodyH - 4.8 * z, 3.6 * z, 1.4 * z);
+        }
+      } else if (c.kind === 'bus') {
+        ctx.fillStyle = state.night ? '#fef08a' : '#e0f2fe';
+        for (let w = -5; w <= 5; w += 3.5) {
+          ctx.fillRect(p.x + w * z - 1.2 * z, p.y - bodyH + 0.8 * z, 2.4 * z, 2.4 * z);
+        }
+      }
+
+      // Wheels
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(p.x - bodyW * 0.28, p.y + 0.2 * z, 1.8 * z, 0, Math.PI * 2);
+      ctx.arc(p.x + bodyW * 0.28, p.y + 0.2 * z, 1.8 * z, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Headlight beam cones at night + brake glow when slowing down
+      if (state.night) {
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(p.x + dirX * (bodyW / 2), p.y - 2 * z);
+        ctx.lineTo(p.x + dirX * (bodyW / 2 + 15 * z), p.y - 7 * z);
+        ctx.lineTo(p.x + dirX * (bodyW / 2 + 15 * z), p.y + 4 * z);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.9)';
+        ctx.beginPath();
+        ctx.arc(p.x + dirX * (bodyW / 2 + 0.8 * z), p.y - 2 * z, 1.8 * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (state.night || c.braking) {
+        ctx.fillStyle = c.braking ? '#ff2a2a' : '#ef4444';
+        ctx.beginPath();
+        ctx.arc(p.x - dirX * (bodyW / 2), p.y - 2 * z, (c.braking ? 2.4 : 1.5) * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawPeople(tw, th) {
+    const z = cam.zoom;
+    for (const pe of people) {
+      const gx = pe.x + (pe.tx - pe.x) * pe.prog + pe.sideOffset * 0.5;
+      const gy = pe.y + (pe.ty - pe.y) * pe.prog - pe.sideOffset * 0.35;
+      const p = gridToScreen(gx + 0.5, gy + 0.5);
+      const bob = Math.abs(Math.sin(pe.phase)) * 1.4 * z;
+      // Tiny shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 0.5 * z, 2.1 * z, 1 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Legs (alternating step)
+      const step = Math.sin(pe.phase) * 1.1 * z;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = Math.max(1, 1.3 * z);
+      ctx.beginPath();
+      ctx.moveTo(p.x - 0.8 * z, p.y - 2.5 * z);
+      ctx.lineTo(p.x - 0.8 * z - step * 0.4, p.y);
+      ctx.moveTo(p.x + 0.8 * z, p.y - 2.5 * z);
+      ctx.lineTo(p.x + 0.8 * z + step * 0.4, p.y);
+      ctx.stroke();
+      // Torso
+      ctx.fillStyle = pe.shirt;
+      ctx.fillRect(p.x - 1.7 * z, p.y - 6.2 * z - bob, 3.4 * z, 3.8 * z);
+      // Swinging tiny arm
+      ctx.strokeStyle = pe.shirt;
+      ctx.lineWidth = Math.max(1, 1.2 * z);
+      ctx.beginPath();
+      ctx.moveTo(p.x + 1.4 * z, p.y - 5.2 * z - bob);
+      ctx.lineTo(p.x + 1.4 * z - step * 0.45, p.y - 2.6 * z - bob);
+      ctx.stroke();
+      // Head
+      ctx.fillStyle = pe.skin;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 8 * z - bob, 1.7 * z, 0, Math.PI * 2);
+      ctx.fill();
+      // Optional hat/hair
+      if (pe.hat) {
+        ctx.fillStyle = pe.hat;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 8.6 * z - bob, 1.75 * z, Math.PI, 0);
+        ctx.fill();
+      }
+      // Cute floating mood / chat bubble!
+      if (pe.mood) {
+        ctx.font = `${Math.max(8, Math.round(9.5 * z))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(pe.mood, p.x, p.y - 12 * z - bob);
+      }
+    }
+  }
+
+  function drawParticles(tw, th) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= pt.smoke ? 0.012 : 0.032;
+      if (pt.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      if (pt.isGrid) {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        const p = gridToScreen(pt.x, pt.y);
+        ctx.globalAlpha = pt.life * 0.55;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 38 * cam.zoom, pt.size * cam.zoom, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.09;
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function drawFires(tw, th) {
+    const z = cam.zoom;
+    for (const f of state.fires) {
+      const p = gridToScreen(f.x + 0.5, f.y + 0.5);
+      const flick = Math.sin(time * 14 + f.x) * 3 * z;
+      // Glow
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 16 * z, 18 * z, 0, Math.PI * 2);
+      ctx.fill();
+      // Flame body
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(p.x - 8 * z, p.y - 8 * z);
+      ctx.quadraticCurveTo(p.x, p.y - 36 * z - flick, p.x + 8 * z, p.y - 8 * z);
+      ctx.closePath();
+      ctx.fill();
+      // Inner flame
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(p.x - 4 * z, p.y - 9 * z);
+      ctx.quadraticCurveTo(p.x, p.y - 25 * z + flick * 0.5, p.x + 4 * z, p.y - 9 * z);
+      ctx.closePath();
+      ctx.fill();
+      if (Math.random() < 0.14) addSmoke(f.x + 0.5, f.y + 0.5);
+    }
+  }
+
+  function drawWarnings(tw, th) {
+    const pulse = Math.sin(time * 5) * 3;
+    ctx.font = `${Math.max(10, Math.round(13 * cam.zoom))}px sans-serif`;
+    ctx.textAlign = 'center';
+    for (const [key, t] of state.tileMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      {
+        if (t.type !== 'res' && t.type !== 'com' && t.type !== 'ind') continue;
+        let icon = '';
+        if (!t.hasPower) icon = '⚡';
+        else if (!t.hasWater) icon = '💧';
+        else if (!t.hasRoad) icon = '🛣';
+        if (icon) {
+          const p = gridToScreen(x + 0.5, y + 0.5);
+          const py = p.y - (26 + t.level * 12) * cam.zoom + pulse;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.beginPath();
+          ctx.arc(p.x, py - 4, 9 * cam.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText(icon, p.x, py);
+        }
+      }
+    }
+  }
+
+  function drawFloatingTexts() {
+    ctx.textAlign = 'center';
+    ctx.font = '700 12px Inter, sans-serif';
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.life -= 0.018;
+      if (ft.life <= 0) {
+        floatingTexts.splice(i, 1);
+        continue;
+      }
+      const p = gridToScreen(ft.gx, ft.gy);
+      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(ft.text, p.x + 1, p.y - 26 - (1 - ft.life) * 32 + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, p.x, p.y - 26 - (1 - ft.life) * 32);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // --- Simulation Ticker ---
+  let simTimer = null;
+  function startSimLoop() {
+    if (simTimer) clearInterval(simTimer);
+    let lastClockUi = 0;
+    let buildTick = 0;
+    simTimer = setInterval(() => {
+      if (state.speed === 0) return;
+      buildTick++;
+      // Residents actively construct inside player-designated empty zones every few seconds!
+      if (buildTick % 65 === 0) {
+        for (const [key, t] of state.tileMap.entries()) {
+          if ((t.type === 'res' || t.type === 'com' || t.type === 'ind') && t.hasRoad && t.hasPower && t.hasWater) {
+            const isWin = getSeason(state.month).id === 'winter';
+            const heatOk = !isWin || state.stats.heatGen >= state.stats.heatUse;
+            if (t.level === 0) {
+              t.growth += 0.22;
+              if (t.growth >= 1) {
+                const [bx, by] = key.split(',').map(Number);
+                t.level = 1;
+                t.growth = 0;
+                addBurst(bx, by, t.type === 'res' ? '#4ade80' : (t.type === 'com' ? '#60a5fa' : '#fbbf24'));
+                addFloatText(bx, by, t.type === 'res' ? '🏠 Заселено!' : (t.type === 'com' ? '🏪 Открыто!' : '⚒ Работает!'), '#fde047');
+                sfxBuild();
+                recalcCity();
+                updateHUD();
+                if (selectedTile && selectedTile.x === bx && selectedTile.y === by) renderInspector();
+                break;
+              }
+            } else if (heatOk && t.happy >= Math.min(92, 66 + Math.min(5, t.level) * 4.5)) {
+              // Residents autonomously upgrade their own buildings!
+              t.growth += 0.055 + Math.max(0, t.happy - 65) / 800;
+              if (t.growth >= 1) {
+                const [bx, by] = key.split(',').map(Number);
+                t.level++;
+                t.growth = 0;
+                addBurst(bx, by, '#fef08a');
+                addFloatText(bx, by, `🏡 Жители ↑ Ур.${t.level}`, '#fde047');
+                sfxLevelUp();
+                recalcCity();
+                updateHUD();
+                if (selectedTile && selectedTile.x === bx && selectedTile.y === by) renderInspector();
+                break;
+              }
+            }
+          }
+        }
+      }
+      const moveScale = Math.min(4, state.speed === 1 ? 1 : (state.speed <= 10 ? 1.8 : 2.8));
+      updateCars(moveScale);
+      updatePeople(moveScale);
+      // 1 month = 1 real hour (3600 seconds) at 1x speed (20 ticks/sec -> 72,000 ticks/month)
+      state.dayProg += (1 / 72000) * state.speed;
+      if (state.dayProg >= 1) {
+        state.dayProg = 0;
+        simulateMonth();
+      }
+      const now = Date.now();
+      if (now - lastClockUi > 350) {
+        lastClockUi = now;
+        updateDateClock();
+      }
+    }, 50);
+  }
+
+  // --- Pointer / Touch Handling (Pan, Zoom, Paint) ---
+  const pointers = new Map();
+  let isDragging = false;
+  let lastDragDist = 0;
+  let startPtr = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    if (!soundMuted) startOrSwitchMusic(getSeason(state.month).id, false);
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      startPtr = { x: e.clientX, y: e.clientY };
+      isDragging = false;
+      const g = screenToGrid(e.clientX, e.clientY);
+      hoverTile = g;
+      if (activeTool !== 'inspect' && e.button === 0) {
+        // Right click pans, left click builds on non-inspect
+        if (g) applyTool(g.x, g.y, false);
+      }
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      lastDragDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const g = screenToGrid(e.clientX, e.clientY);
+    hoverTile = g;
+
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastDragDist > 0) {
+        cam.zoom = clamp(cam.zoom * (dist / lastDragDist), 0.45, 2.2);
+      }
+      lastDragDist = dist;
+      cam.x += dx * 0.5;
+      cam.y += dy * 0.5;
+      return;
+    }
+
+    if (startPtr && Math.hypot(e.clientX - startPtr.x, e.clientY - startPtr.y) > 6) {
+      isDragging = true;
+    }
+
+    if (activeTool === 'inspect' || e.buttons === 2) {
+      cam.x += dx;
+      cam.y += dy;
+    } else if (isDragging && g && (activeTool === 'road' || activeTool === 'bulldoze' || activeTool === 'res' || activeTool === 'com' || activeTool === 'ind')) {
+      applyTool(g.x, g.y, true);
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    const wasTap = !isDragging && pointers.size === 1;
+    pointers.delete(e.pointerId);
+    if (wasTap && activeTool === 'inspect') {
+      const g = screenToGrid(e.clientX, e.clientY);
+      if (g) applyTool(g.x, g.y, false);
+      else closeInspector();
+    }
+    if (pointers.size < 2) lastDragDist = 0;
+  });
+
+  canvas.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    cam.zoom = clamp(cam.zoom * factor, 0.45, 2.2);
+  }, { passive: false });
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // --- UI Rendering ---
+  function updateHUD() {
+    const cashEl = document.getElementById('uiCash');
+    cashEl.textContent = `$${state.cash.toLocaleString('ru-RU')}`;
+    cashEl.classList.toggle('neg', state.cash < 0);
+
+    const inc = state.stats.income;
+    document.getElementById('uiIncome').textContent = `(${inc >= 0 ? '+' : ''}$${inc})`;
+    document.getElementById('uiPop').textContent = `👥 ${state.stats.pop}`;
+
+    const pwEl = document.getElementById('uiPower');
+    pwEl.textContent = `⚡ ${state.stats.powerUse}/${state.stats.powerGen}`;
+    pwEl.classList.toggle('warn', state.stats.powerUse > state.stats.powerGen);
+
+    const wtEl = document.getElementById('uiWater');
+    wtEl.textContent = `💧 ${state.stats.waterUse}/${state.stats.waterGen}`;
+    wtEl.classList.toggle('warn', state.stats.waterUse > state.stats.waterGen);
+
+    const face = state.stats.happy >= 75 ? '😊' : (state.stats.happy >= 50 ? '😐' : '😟');
+    document.getElementById('uiHappy').textContent = `${face} ${state.stats.happy}%`;
+    const eraObj = getEraInfo(state.era);
+    const nextEra = getEraInfo(state.era + 1);
+    const eduHint = (nextEra && state.stats.edu < nextEra.minEdu && state.stats.pop >= nextEra.minPop) ? ` 🎓<${nextEra.minEdu}%` : '';
+    const eraText = state.eraProgress > 0
+      ? `${eraObj.roman} • ${eraObj.name} (${state.eraProgress}%${eduHint})`
+      : `${eraObj.roman} • ${eraObj.name}`;
+    document.getElementById('uiEra').textContent = eraText;
+    const eduEl = document.getElementById('uiEdu');
+    eduEl.textContent = `🎓 ${state.stats.edu}%`;
+    eduEl.classList.toggle('low', state.stats.edu < 45);
+    eduEl.classList.toggle('high', state.stats.edu >= 75);
+    document.getElementById('uiRp').textContent = `🧪 ${state.rp}`;
+    const seasonObj = getSeason(state.month);
+    updateDateClock();
+    const heatEl = document.getElementById('uiHeat');
+    heatEl.classList.toggle('show', seasonObj.id === 'winter');
+    heatEl.textContent = `❄️ ${state.stats.heatUse}/${state.stats.heatGen}`;
+    heatEl.classList.toggle('cold', seasonObj.id === 'winter' && state.stats.heatUse > state.stats.heatGen);
+
+    document.getElementById('rciR').style.height = state.demand.res + '%';
+    document.getElementById('rciC').style.height = state.demand.com + '%';
+    document.getElementById('rciI').style.height = state.demand.ind + '%';
+
+    const spMap = { 0: '⏸', 1: '▶ 1×', 10: '⏩ 10×', 60: '⏭ 60×', 360: '🚀 360×' };
+    document.getElementById('btnSpeed').textContent = spMap[state.speed] || `▶ ${state.speed}×`;
+    document.getElementById('btnNight').textContent = state.night ? '🌙' : '☀️';
+    document.getElementById('btnMute').textContent = soundMuted ? '🔇' : '🔊';
+  }
+
+  function renderDock() {
+    const catTabs = document.getElementById('catTabs');
+    catTabs.innerHTML = '';
+    for (const c of CATS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-tab' + (activeCat === c.id ? ' active' : '');
+      b.textContent = c.label;
+      b.addEventListener('click', () => {
+        activeCat = c.id;
+        activeSub = SUBCATS[c.id] ? SUBCATS[c.id][0].id : 'all';
+        renderDock();
+      });
+      catTabs.appendChild(b);
+    }
+
+    // Sub-tabs for selected category
+    const subWrap = document.getElementById('subTabs');
+    subWrap.innerHTML = '';
+    if (SUBCATS[activeCat]) {
+      for (const sc of SUBCATS[activeCat]) {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'sub-tab' + (activeSub === sc.id ? ' active' : '');
+        sb.textContent = sc.label;
+        sb.addEventListener('click', () => {
+          activeSub = sc.id;
+          renderDock();
+        });
+        subWrap.appendChild(sb);
+      }
+    }
+
+    const toolsBar = document.getElementById('toolsBar');
+    toolsBar.innerHTML = '';
+    let list;
+    if (activeCat === 'all') {
+      list = TOOLS;
+    } else {
+      list = TOOLS.filter(t => (t.cat === activeCat && t.sub === activeSub) || t.id === 'inspect' || t.id === 'bulldoze');
+    }
+    const costMult = hasTech('tools') ? 0.85 : 1.0;
+    for (const t of list) {
+      const locked = t.minEra && state.era < t.minEra;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tool-btn' + (activeTool === t.id ? ' active' : '') + (locked ? ' locked' : '');
+      const costText = locked ? `🔒 Ур.${t.minEra}` : (t.cost === 0 ? 'обзор' : '$' + Math.round(t.cost * costMult));
+      const costCls = locked ? 'lock' : (t.cost === 0 ? 'free' : '');
+      btn.innerHTML = `<span class="t-ico">${t.ico}</span><span class="t-name">${t.name}</span><span class="t-cost ${costCls}">${costText}</span>`;
+      btn.addEventListener('click', () => {
+        if (locked) {
+          toast(`Откроется в Эпохе ${ERAS[t.minEra - 1].roman}: ${ERAS[t.minEra - 1].name} (${ERAS[t.minEra - 1].minPop}+ чел.)`, 'warn');
+          sfxError();
+          return;
+        }
+        activeTool = t.id;
+        canvas.className = activeTool === 'inspect' ? '' : (activeTool === 'bulldoze' ? 'mode-bulldoze' : 'mode-build');
+        if (activeTool !== 'inspect') closeInspector();
+        haptic('light');
+        renderDock();
+      });
+      toolsBar.appendChild(btn);
+    }
+  }
+
+  function renderInspector() {
+    if (!selectedTile) return closeInspector();
+    const t = getTile(selectedTile.x, selectedTile.y);
+    if (!t) return closeInspector();
+    const card = document.getElementById('inspectorCard');
+    card.classList.add('open');
+
+    const title = TYPE_NAMES[t.type] || t.type;
+    document.getElementById('inspTitle').textContent = title;
+    const grid = document.getElementById('inspGrid');
+    const isZone = (t.type === 'res' || t.type === 'com' || t.type === 'ind');
+
+    let rows = `<div class="insp-stat"><span>Клетка</span><span>${selectedTile.x}, ${selectedTile.y}</span></div>`;
+    if (t.ore && ORES[t.ore]) {
+      const rObj = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
+      const bonus = getOreBonus(t);
+      rows += `<div class="insp-stat"><span>Руда</span><span>${ORES[t.ore].ico} ${ORES[t.ore].name}</span></div>`;
+      rows += `<div class="insp-stat"><span>Редкость</span><span style="color:${rObj.color}">${rObj.stars ? rObj.stars + ' ' : ''}${rObj.label}</span></div>`;
+      rows += `<div class="insp-stat"><span>Бонус заводу</span><span>+$${bonus}/мес</span></div>`;
+      rows += `<div class="insp-stat"><span>Доход шахты</span><span>+$${Math.round(bonus * 1.9)}/мес</span></div>`;
+    }
+    if (isZone) {
+      const isWin = getSeason(state.month).id === 'winter';
+      const heatOk = !isWin || state.stats.heatGen >= state.stats.heatUse;
+      const reqHappy = Math.min(92, 66 + Math.min(5, t.level) * 4.5);
+      let growText = '';
+      if (!t.hasRoad || !t.hasPower || !t.hasWater) growText = 'Ждёт ресурсы';
+      else if (!heatOk) growText = 'Холодно ❄️';
+      else if (t.level > 0 && t.happy < reqHappy) growText = `Счастье < ${Math.round(reqHappy)}%`;
+      else growText = `${Math.min(99, Math.round(t.growth * 100))}%`;
+      rows += `<div class="insp-stat"><span>Уровень</span><span>${t.level === 0 ? 'Пустая зона' : `Ур. ${t.level} (∞)`}</span></div>`;
+      rows += `<div class="insp-stat"><span>Жители строят</span><span>${growText}</span></div>`;
+      rows += `<div class="insp-stat"><span>Счастье</span><span>${t.happy}%</span></div>`;
+      rows += `<div class="insp-stat"><span>Дорога</span><span>${t.hasRoad ? '✅ Да' : '❌ Нет'}</span></div>`;
+      rows += `<div class="insp-stat"><span>Свет</span><span>${t.hasPower ? '⚡ Ок' : '❌ Нет'}</span></div>`;
+      rows += `<div class="insp-stat"><span>Вода</span><span>${t.hasWater ? '💧 Ок' : '❌ Нет'}</span></div>`;
+    } else if (TOOL_MAP[t.type]) {
+      const def = TOOL_MAP[t.type];
+      if (def.genPower) rows += `<div class="insp-stat"><span>Выработка</span><span>+${def.genPower}⚡</span></div>`;
+      if (def.genWater) rows += `<div class="insp-stat"><span>Выработка</span><span>+${def.genWater}💧</span></div>`;
+      if (def.genHeat) rows += `<div class="insp-stat"><span>Обогрев</span><span>+${def.genHeat}🔥</span></div>`;
+      if (def.upkeep) rows += `<div class="insp-stat"><span>Содержание</span><span>-$${def.upkeep}/мес</span></div>`;
+      if (def.happyBonus) rows += `<div class="insp-stat"><span>Бонус счастья</span><span>+${def.happyBonus}%</span></div>`;
+      if (def.eduCap) rows += `<div class="insp-stat"><span>Образование</span><span>+${def.eduCap} чел.</span></div>`;
+      if (def.rpGen) rows += `<div class="insp-stat"><span>Наука (RP)</span><span>+${def.rpGen}/мес</span></div>`;
+    }
+    grid.innerHTML = rows;
+
+    const fireIdx = state.fires.findIndex(f => f.x === selectedTile.x && f.y === selectedTile.y);
+    const upBtn = document.getElementById('inspUpgrade');
+    if (fireIdx >= 0) {
+      upBtn.style.display = 'block';
+      const extCost = hasTech('drill') ? 20 : 40;
+      upBtn.disabled = state.cash < extCost;
+      upBtn.className = 'insp-btn extinguish';
+      upBtn.textContent = `🚒 Потушить ($${extCost})`;
+    } else {
+      // Houses/zones are upgraded autonomously by residents, not manually by the player!
+      upBtn.style.display = 'none';
+    }
+  }
+
+  function closeInspector() {
+    selectedTile = null;
+    document.getElementById('inspectorCard').classList.remove('open');
+  }
+
+  function toast(msg, kind = '') {
+    const wrap = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast ' + kind;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
+  }
+
+  // --- Button Bindings ---
+  function updateDateClock() {
+    const seasonObj = getSeason(state.month);
+    const totalSec = Math.floor(state.dayProg * 3600);
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    const textEl = document.getElementById('uiDateText');
+    if (textEl) textEl.textContent = `${seasonObj.ico} ${MONTHS[state.month]} ${state.year} • ${mm}:${ss}`;
+    const barEl = document.getElementById('uiDateProg');
+    if (barEl) barEl.style.width = `${Math.min(100, (state.dayProg * 100)).toFixed(2)}%`;
+  }
+
+  document.getElementById('btnSpeed').addEventListener('click', () => {
+    const speeds = [0, 1, 10, 60, 360];
+    const idx = speeds.indexOf(state.speed);
+    state.speed = speeds[(idx + 1) % speeds.length];
+    haptic('light');
+    updateHUD();
+    const hints = { 0: 'Пауза', 1: '1× (1 час = 1 мес.)', 10: '10× (6 мин = 1 мес.)', 60: '60× (1 мин = 1 мес.)', 360: '360× (10 сек = 1 мес.)' };
+    toast(`Скорость: ${hints[state.speed]}`, 'ok');
+  });
+
+  document.getElementById('btnNight').addEventListener('click', () => {
+    state.night = !state.night;
+    haptic('light');
+    updateHUD();
+  });
+
+  document.getElementById('btnOverlay').addEventListener('click', () => {
+    const order = ['normal', 'utility', 'happy'];
+    const names = { normal: 'Обычный', utility: 'Коммуникации (⚡/💧/🛣)', happy: 'Счастье жителей' };
+    state.overlay = order[(order.indexOf(state.overlay) + 1) % order.length];
+    const tag = document.getElementById('overlayTag');
+    tag.textContent = `Слой: ${names[state.overlay]}`;
+    tag.classList.toggle('show', state.overlay !== 'normal');
+    document.getElementById('btnOverlay').classList.toggle('active', state.overlay !== 'normal');
+    haptic('light');
+  });
+
+  document.getElementById('btnMute').addEventListener('click', () => {
+    soundMuted = !soundMuted;
+    if (soundMuted) {
+      stopMusic();
+    } else {
+      ensureAudio();
+      startOrSwitchMusic(getSeason(state.month).id, true);
+    }
+    updateHUD();
+  });
+
+  function applyOrientation(mode, silent = false) {
+    state.orient = mode;
+    const appEl = document.getElementById('app');
+    appEl.classList.remove('orient-portrait', 'orient-landscape');
+    document.body.classList.remove('orient-frame');
+    if (mode === 'portrait') {
+      appEl.classList.add('orient-portrait');
+      document.body.classList.add('orient-frame');
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+    } else if (mode === 'landscape') {
+      appEl.classList.add('orient-landscape');
+      document.body.classList.add('orient-frame');
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+    } else {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    }
+    const labels = { auto: '↻', portrait: '📱', landscape: '🖥' };
+    document.getElementById('btnOrient').textContent = labels[mode] || '↻';
+    resizeCanvas(); centerCamera(); setTimeout(() => { resizeCanvas(); centerCamera(); }, 280);
+    if (!silent) {
+      const names = { auto: 'Авто', portrait: 'Портрет (9:16)', landscape: 'Альбом (16:9)' };
+      toast(`Ориентация: ${names[mode]}`, 'ok');
+      haptic('light');
+    }
+  }
+
+  document.getElementById('btnOrient').addEventListener('click', () => {
+    const order = ['auto', 'portrait', 'landscape'];
+    const next = order[(order.indexOf(state.orient) + 1) % order.length];
+    applyOrientation(next, false);
+  });
+
+  document.getElementById('btnZoomIn').addEventListener('click', () => {
+    cam.zoom = clamp(cam.zoom * 1.18, 0.45, 2.2);
+  });
+  document.getElementById('btnZoomOut').addEventListener('click', () => {
+    cam.zoom = clamp(cam.zoom / 1.18, 0.45, 2.2);
+  });
+  document.getElementById('btnCenter').addEventListener('click', centerCamera);
+
+  document.getElementById('inspClose').addEventListener('click', closeInspector);
+  document.getElementById('inspUpgrade').addEventListener('click', () => {
+    if (!selectedTile) return;
+    const fireIdx = state.fires.findIndex(f => f.x === selectedTile.x && f.y === selectedTile.y);
+    if (fireIdx >= 0) {
+      const extCost = hasTech('drill') ? 20 : 40;
+      if (state.cash < extCost) { toast(`Нужно $${extCost} для тушения`, 'warn'); return; }
+      state.cash -= extCost;
+      state.fires.splice(fireIdx, 1);
+      addBurst(selectedTile.x, selectedTile.y, '#7dd3fc');
+      toast('Пожар потушен!', 'ok');
+      haptic('success');
+      updateHUD();
+      updateAlertBanner();
+      renderInspector();
+      return;
+    }
+    const t = getTile(selectedTile.x, selectedTile.y);
+    if (!t || (t.type !== 'res' && t.type !== 'com' && t.type !== 'ind')) return;
+    const cost = Math.round(120 * Math.pow(1.42, t.level));
+    if (state.cash < cost) { toast('Недостаточно денег', 'warn'); return; }
+    state.cash -= cost;
+    t.level++;
+    addBurst(selectedTile.x, selectedTile.y, '#fef08a');
+    sfxLevelUp();
+    haptic('success');
+    recalcCity();
+    updateHUD();
+    renderInspector();
+  });
+  document.getElementById('inspDemolish').addEventListener('click', () => {
+    if (!selectedTile) return;
+    const prev = activeTool;
+    activeTool = 'bulldoze';
+    applyTool(selectedTile.x, selectedTile.y, false);
+    activeTool = prev;
+    closeInspector();
+  });
+
+  // Leaderboard Modal
+  const boardModal = document.getElementById('boardModal');
+  function renderBoard() {
+    const myName = (tg && tg.initDataUnsafe?.user?.first_name) ? tg.initDataUnsafe.user.first_name : 'Вы';
+    const entries = [
+      ...RIVAL_CITIES.map(c => ({ ...c, me: false })),
+      { name: state.cityName, owner: myName, era: state.era, pop: state.stats.pop, edu: state.stats.edu, me: true }
+    ];
+    entries.sort((a, b) => b.pop - a.pop);
+    const list = document.getElementById('lbList');
+    list.innerHTML = '';
+    let myRank = entries.length;
+    entries.forEach((e, idx) => {
+      if (e.me) myRank = idx + 1;
+      const row = document.createElement('div');
+      row.className = 'lb-row' + (e.me ? ' me' : '');
+      const eraRoman = getEraInfo(Math.max(1, e.era)).roman;
+      row.innerHTML = `
+        <div class="lb-rank">#${idx + 1}</div>
+        <div>
+          <div class="lb-name">${e.name}${e.me ? ' (Вы)' : ''}</div>
+          <div class="lb-sub">${e.owner} • Эпоха ${eraRoman}</div>
+        </div>
+        <div class="lb-edu">🎓 ${e.edu}%</div>
+        <div class="lb-pop">👥 ${e.pop}</div>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('lbRankBadge').textContent = `Место #${myRank} из ${entries.length}`;
+  }
+
+  document.getElementById('btnBoard').addEventListener('click', () => {
+    renderBoard();
+    boardModal.classList.add('open');
+  });
+  document.getElementById('btnCloseBoard').addEventListener('click', () => boardModal.classList.remove('open'));
+  boardModal.addEventListener('click', (e) => { if (e.target === boardModal) boardModal.classList.remove('open'); });
+
+  // Tech Tree Modal
+  const techModal = document.getElementById('techModal');
+  function renderTechTree() {
+    document.getElementById('techRpBadge').textContent = `🧪 ${state.rp} RP (+${state.stats.rpRate}/мес • 🎓 ${state.stats.edu}% → ${state.stats.eduMult}×)`;
+    const container = document.getElementById('techTreeContent');
+    container.innerHTML = '';
+    for (const track of TECH_TRACKS) {
+      const div = document.createElement('div');
+      div.className = 'tech-track';
+      div.innerHTML = `<div class="tech-track-title">${track.title}</div>`;
+      const row = document.createElement('div');
+      row.className = 'tech-row';
+      for (const n of track.nodes) {
+        const done = hasTech(n.id);
+        const reqMet = !n.req || hasTech(n.req);
+        const canBuy = !done && reqMet && state.rp >= n.cost;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tech-node ' + (done ? 'done' : (reqMet ? 'avail' : 'locked'));
+        btn.innerHTML = `<div class="tn-head">${n.ico} ${n.name}</div><div class="tn-desc">${n.desc}</div><div class="tn-cost">${done ? '✓ Изучено' : (reqMet ? `🧪 ${n.cost} RP` : '🔒 Пред. шаг')}</div>`;
+        btn.addEventListener('click', () => {
+          if (done) return;
+          if (!reqMet) { toast('Сначала изучите предыдущее исследование', 'warn'); return; }
+          if (state.rp < n.cost) { toast(`Нужно ${n.cost} очков науки (RP)`, 'warn'); sfxError(); return; }
+          state.rp -= n.cost;
+          state.techs.push(n.id);
+          sfxLevelUp();
+          haptic('success');
+          toast(`🧬 Изучено: ${n.name}!`, 'ok');
+          recalcCity();
+          updateHUD();
+          renderDock();
+          renderTechTree();
+          saveGame(true);
+        });
+        row.appendChild(btn);
+      }
+      div.appendChild(row);
+      container.appendChild(div);
+    }
+
+    // Repeatable Infinite Tech Track (∞)
+    const infDiv = document.createElement('div');
+    infDiv.className = 'tech-track';
+    infDiv.innerHTML = `<div class="tech-track-title">∞ Бесконечная эволюция</div>`;
+    const infRow = document.createElement('div');
+    infRow.className = 'tech-row';
+    const infDefs = [
+      { key: 'econ', ico: '💹', name: 'Мега-рынок',    desc: '+5% доход/ур.' },
+      { key: 'util', ico: '🔋', name: 'Сверх-сети',    desc: '+10% ресурсы/ур.' },
+      { key: 'sci',  ico: '⚛️', name: 'Квантовая наука',desc: '+8% RP/ур.' }
+    ];
+    for (const d of infDefs) {
+      const lvl = (state.infTech && state.infTech[d.key]) || 0;
+      const cost = Math.round(20 * Math.pow(1.55, lvl));
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tech-node avail';
+      btn.innerHTML = `<div class="tn-head">${d.ico} ${d.name} (${lvl})</div><div class="tn-desc">${d.desc}</div><div class="tn-cost">🧪 ${cost} RP</div>`;
+      btn.addEventListener('click', () => {
+        if (state.rp < cost) { toast(`Нужно ${cost} RP`, 'warn'); sfxError(); return; }
+        state.rp -= cost;
+        state.infTech[d.key] = lvl + 1;
+        sfxLevelUp();
+        haptic('success');
+        toast(`∞ ${d.name} → Ур. ${lvl + 1}!`, 'ok');
+        recalcCity();
+        updateHUD();
+        renderTechTree();
+        saveGame(true);
+      });
+      infRow.appendChild(btn);
+    }
+    infDiv.appendChild(infRow);
+    container.appendChild(infDiv);
+  }
+
+  document.getElementById('btnTech').addEventListener('click', () => {
+    renderTechTree();
+    techModal.classList.add('open');
+  });
+  document.getElementById('btnCloseTech').addEventListener('click', () => techModal.classList.remove('open'));
+  techModal.addEventListener('click', (e) => { if (e.target === techModal) techModal.classList.remove('open'); });
+
+  // Modal
+  const menuModal = document.getElementById('menuModal');
+  document.getElementById('btnMenu').addEventListener('click', () => {
+    document.getElementById('cityNameInput').value = state.cityName;
+    document.getElementById('taxSlider').value = state.taxRate;
+    document.getElementById('taxVal').textContent = state.taxRate + '%';
+    document.querySelectorAll('#diffRow .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === state.difficulty));
+    document.getElementById('btnGrant').textContent = state.difficulty === 'hard' ? '🏦 Заём +$800 (5%)' : `🎁 Грант +$${(DIFFS[state.difficulty] || DIFFS.normal).grantAmt}`;
+    document.getElementById('modalCityTitle').textContent = `🏙 ${state.cityName}`;
+    document.getElementById('tgStatusBadge').textContent = inTelegram
+      ? `✈️ Подключено к Telegram (${tg.initDataUnsafe?.user?.first_name || 'игрок'})`
+      : '🌐 Превью-режим (Telegram SDK готов к запуску)';
+    menuModal.classList.add('open');
+  });
+
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    const val = document.getElementById('cityNameInput').value.trim();
+    if (val) state.cityName = val;
+    menuModal.classList.remove('open');
+    saveGame(true);
+  });
+
+  menuModal.addEventListener('click', (e) => {
+    if (e.target === menuModal) menuModal.classList.remove('open');
+  });
+
+  document.getElementById('btnSave').addEventListener('click', () => {
+    const val = document.getElementById('cityNameInput').value.trim();
+    if (val) state.cityName = val;
+    saveGame(false);
+  });
+
+  document.getElementById('alertBanner').addEventListener('click', () => {
+    if (state.fires.length > 0) {
+      const f = state.fires[0];
+      selectedTile = { x: f.x, y: f.y };
+      renderInspector();
+    }
+  });
+
+  document.querySelectorAll('#diffRow .diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.difficulty = btn.dataset.diff;
+      document.querySelectorAll('#diffRow .diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+      recalcCity();
+      updateHUD();
+      toast(`Сложность: ${DIFFS[state.difficulty].label}`, 'ok');
+      haptic('light');
+    });
+  });
+
+  const taxSlider = document.getElementById('taxSlider');
+  taxSlider.addEventListener('input', () => {
+    state.taxRate = parseInt(taxSlider.value, 10);
+    document.getElementById('taxVal').textContent = state.taxRate + '%';
+    recalcCity();
+    updateHUD();
+  });
+
+  document.getElementById('btnGrant').addEventListener('click', () => {
+    const diff = DIFFS[state.difficulty] || DIFFS.normal;
+    if (state.difficulty === 'hard') {
+      state.cash += 800;
+      state.debt += 800;
+      toast('Взят заём +$800 (+5% в мес. к расходам)', 'warn');
+    } else {
+      state.cash += diff.grantAmt;
+      toast(`Получен грант +$${diff.grantAmt}!`, 'ok');
+    }
+    sfxLevelUp();
+    haptic('success');
+    recalcCity();
+    updateHUD();
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const json = JSON.stringify({ cityName: state.cityName, cash: state.cash, pop: state.stats.pop, year: state.year, month: state.month });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(() => toast('Сводка JSON скопирована', 'ok')).catch(() => fallbackCopy(json));
+    } else {
+      fallbackCopy(json);
+    }
+  });
+
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('Сводка JSON скопирована', 'ok');
+    } catch (e) {
+      toast('Не удалось скопировать', 'warn');
+    }
+  }
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    generateNewCity(document.getElementById('cityNameInput').value.trim() || 'Славянск');
+    menuModal.classList.remove('open');
+    toast('Новый город создан!', 'ok');
+    haptic('medium');
+  });
+
+  // --- Boot ---
+  window.addEventListener('load', () => {
+    resizeCanvas();
+    if (!loadGame()) {
+      generateNewCity('Славянск');
+    }
+    canvas.className = 'mode-build';
+    renderDock();
+    startSimLoop();
+    requestAnimationFrame(render);
+  });
+})();
+</script>
+</body>
+</html>
