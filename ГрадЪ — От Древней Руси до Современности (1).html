@@ -801,6 +801,99 @@
     pointer-events: none;
   }
   .overlay-tag.show { display: block; }
+  /* --- Auto-scaling Fluid Responsive Buttons & Controls --- */
+  :root {
+    --btn-h: clamp(26px, 4.4vmin, 36px);
+    --btn-fs: clamp(10px, 1.9vmin, 13px);
+    --btn-pad: clamp(5px, 1.3vmin, 10px);
+    --stat-fs: clamp(10px, 1.9vmin, 12.5px);
+    --tool-w: clamp(52px, 11.5vw, 76px);
+    --tool-ico: clamp(15px, 3.4vmin, 22px);
+    --tool-fs: clamp(8.5px, 1.55vmin, 10.5px);
+    --side-sz: clamp(29px, 5.2vmin, 40px);
+    --tab-fs: clamp(9.5px, 1.65vmin, 11.5px);
+  }
+
+  .hud-btn {
+    height: var(--btn-h);
+    min-width: var(--btn-h);
+    padding: 0 var(--btn-pad);
+    font-size: var(--btn-fs);
+    border-radius: clamp(8px, 1.6vmin, 11px);
+  }
+  .hud-btn.era-pill,
+  .hud-btn.date-pill {
+    font-size: clamp(9.5px, 1.75vmin, 11.5px);
+    padding: 0 clamp(6px, 1.4vmin, 11px);
+  }
+  .stat-pill {
+    font-size: var(--stat-fs);
+    padding: 2px clamp(3px, 0.9vmin, 6px);
+    gap: clamp(2px, 0.6vmin, 4px);
+  }
+  .stat-pill.income { font-size: clamp(8.5px, 1.45vmin, 10.5px); }
+  .stat-divider { height: clamp(11px, 2.2vmin, 16px); }
+
+  .side-btn {
+    width: var(--side-sz);
+    height: var(--side-sz);
+    font-size: clamp(13px, 2.6vmin, 17px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .rci-widget {
+    padding: clamp(5px, 1.1vmin, 8px) clamp(4px, 0.9vmin, 6px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .rci-bars { height: clamp(40px, 9vmin, 64px); }
+  .rci-track { width: clamp(7px, 1.5vmin, 10px); }
+
+  .cat-tab {
+    padding: clamp(3.5px, 0.8vmin, 5.5px) clamp(8px, 1.8vmin, 12px);
+    font-size: var(--tab-fs);
+  }
+  .sub-tab {
+    padding: clamp(2px, 0.55vmin, 3.5px) clamp(6px, 1.5vmin, 10px);
+    font-size: clamp(8.5px, 1.45vmin, 10.5px);
+  }
+  .tools-bar {
+    padding: clamp(4px, 1vmin, 7px);
+    gap: clamp(4px, 0.9vmin, 6px);
+    border-radius: clamp(12px, 2.4vmin, 16px);
+  }
+  .tool-btn {
+    min-width: var(--tool-w);
+    padding: clamp(4px, 0.9vmin, 6px) clamp(4px, 1vmin, 8px);
+    border-radius: clamp(9px, 1.8vmin, 12px);
+  }
+  .tool-btn .t-ico { font-size: var(--tool-ico); }
+  .tool-btn .t-name { font-size: var(--tool-fs); }
+  .tool-btn .t-cost { font-size: clamp(8px, 1.35vmin, 9.5px); }
+
+  .insp-btn, .m-btn {
+    font-size: clamp(10.5px, 1.85vmin, 12.5px);
+    padding: clamp(6px, 1.3vmin, 10px) clamp(8px, 1.6vmin, 12px);
+  }
+
+  /* Compact layout for narrow portrait phones */
+  @media (max-width: 440px) {
+    .top-hud { left: 5px; right: 5px; top: calc(5px + var(--safe-top)); gap: 4px; }
+    .stats-strip { padding: 3px 5px; border-radius: 10px; }
+    .actions-strip { gap: 3px; }
+    .bottom-dock { left: 5px; right: 5px; bottom: calc(5px + var(--safe-bottom)); gap: 4px; }
+    .inspector-card { bottom: calc(96px + var(--safe-bottom)); width: 94vw; padding: 10px; }
+    .rci-widget { left: 5px; }
+    .side-controls { right: 5px; gap: 4px; }
+  }
+
+  /* Compact layout for short landscape phones */
+  @media (max-height: 480px) {
+    .top-hud { top: calc(4px + var(--safe-top)); gap: 3px; }
+    .bottom-dock { bottom: calc(4px + var(--safe-bottom)); gap: 3px; }
+    .rci-bars { height: 38px; }
+    .inspector-card { bottom: calc(84px + var(--safe-bottom)); padding: 8px 10px; }
+    .tool-btn { min-width: clamp(50px, 8vw, 68px); padding: 3px 5px; }
+    .tool-btn .t-ico { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -1303,10 +1396,10 @@
     avenue: 'Проспект',
     highway: 'Шоссе',
     bridge: 'Мост',
-    res: 'Изба / Жилой дом',
-    com: 'Торжище / Бизнес',
+    res: 'Жилая зона (Ж)',
+    com: 'Торговая зона (К)',
     mall: 'Торговый центр',
-    ind: 'Кузница / Промзона',
+    ind: 'Промзона (П)',
     mine: 'Горная шахта',
     power: 'Электростанция (ТЭЦ)',
     solar: 'Мельница / Солнце',
@@ -1584,6 +1677,9 @@
     setStarter(CENTER - 1, CENTER + 1, 'res', 1);
     setStarter(CENTER + 1, CENTER - 1, 'com', 1);
     setStarter(CENTER + 1, CENTER + 1, 'park', 1);
+    // Two pre-zoned ready lots so residents visibly start building inside zones!
+    setStarter(CENTER - 2, CENTER + 1, 'res', 0);
+    setStarter(CENTER + 1, CENTER - 2, 'com', 0);
 
     recalcCity();
     spawnCars(3);
@@ -1905,12 +2001,13 @@
         if (!t.hasRoad || !t.hasPower || !t.hasWater) continue;
         const dem = state.demand[t.type] || 50;
         if (t.level === 0) {
-          t.growth += 0.28 + dem / 320;
+          t.growth += 0.34 + dem / 280;
           if (t.growth >= 1 && grew < 2) {
             t.level = 1;
             t.growth = 0;
             grew++;
             addBurst(x, y, t.type === 'res' ? '#4ade80' : (t.type === 'com' ? '#60a5fa' : '#fbbf24'));
+            addFloatText(x, y, '🏠 Построено!', '#bbf7d0');
           }
         } else if (t.happy >= Math.min(92, 68 + Math.min(5, t.level) * 4.5) && (!isWinter || enoughHeat)) {
           t.growth += 0.08 + (t.happy - 65) / 600;
@@ -2150,14 +2247,19 @@
   function spawnPeople(count) {
     const walkTiles = getWalkableTiles();
     if (!walkTiles.length) return;
+    const hats = [null, null, '#451a03', '#1e293b', '#991b1b', '#eab308'];
     for (let i = 0; i < count; i++) {
       const start = walkTiles[Math.floor(Math.random() * walkTiles.length)];
       people.push({
         x: start.x, y: start.y,
         tx: start.x, ty: start.y,
         prog: 1,
-        sideOffset: (Math.random() < 0.5 ? -1 : 1) * (0.22 + Math.random() * 0.14),
-        speed: 0.0045 + Math.random() * 0.003,
+        pauseTimer: 0,
+        mood: '',
+        moodTimer: 0,
+        hat: hats[Math.floor(Math.random() * hats.length)],
+        sideOffset: (Math.random() < 0.5 ? -1 : 1) * (0.20 + Math.random() * 0.16),
+        speed: 0.0042 + Math.random() * 0.0032,
         phase: Math.random() * Math.PI * 2,
         shirt: SHIRT_COLORS[Math.floor(Math.random() * SHIRT_COLORS.length)],
         skin: SKIN_COLORS[Math.floor(Math.random() * SKIN_COLORS.length)]
@@ -2172,7 +2274,22 @@
         cars.splice(i, 1);
         continue;
       }
-      c.prog += c.speed * dtScale;
+      // Gentle realistic traffic spacing (slow down if another vehicle is ahead on same tile)
+      c.braking = false;
+      for (let j = 0; j < cars.length; j++) {
+        if (i === j) continue;
+        const o = cars[j];
+        if (o.tx === c.tx && o.ty === c.ty && o.prog > c.prog && (o.prog - c.prog) < 0.34) {
+          c.braking = true;
+          break;
+        }
+      }
+      c.prog += c.speed * dtScale * (c.braking ? 0.25 : 1.0);
+      if (state.era >= 3 && !c.braking && Math.random() < 0.015) {
+        const ex = c.x + (c.tx - c.x) * c.prog;
+        const ey = c.y + (c.ty - c.y) * c.prog;
+        particles.push({ x: ex + 0.5, y: ey + 0.5, isGrid: true, vx: -0.008, vy: -0.012, life: 0.55, size: 2.2, color: 'rgba(203,213,225,0.4)', smoke: true });
+      }
       if (c.prog >= 1) {
         c.prog = 0;
         const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -2195,18 +2312,36 @@
   }
 
   function updatePeople(dtScale) {
+    const isWinter = getSeason(state.month).id === 'winter';
+    const freezing = isWinter && state.stats.heatUse > state.stats.heatGen;
     for (let i = people.length - 1; i >= 0; i--) {
       const p = people[i];
+      if (p.moodTimer > 0) {
+        p.moodTimer -= dtScale;
+        if (p.moodTimer <= 0) p.mood = '';
+      }
+      if (p.pauseTimer > 0) {
+        p.pauseTimer -= dtScale;
+        continue;
+      }
       p.phase += 0.16 * dtScale;
-      p.prog += p.speed * dtScale;
+      p.prog += p.speed * dtScale * (state.night ? 0.7 : 1.0);
       if (p.prog >= 1) {
         p.prog = 0;
+        const curT = getTile(p.tx, p.ty);
+        // Occasionally pause to chat, enjoy a park, or react to winter cold!
+        if (Math.random() < 0.22) {
+          p.pauseTimer = 35 + Math.random() * 55;
+          if (freezing && Math.random() < 0.55) { p.mood = '❄️'; p.moodTimer = 70; }
+          else if (curT && (curT.type === 'park' || curT.type === 'plaza')) { p.mood = '😊'; p.moodTimer = 60; }
+          else if (Math.random() < 0.35) { p.mood = '💬'; p.moodTimer = 50; }
+        }
         const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
         const opts = [];
         for (const [dx, dy] of dirs) {
           const nx = p.tx + dx, ny = p.ty + dy;
           const nt = getTile(nx, ny);
-          if (nt && (isRoad(nx, ny) || nt.type === 'park')) opts.push({ x: nx, y: ny });
+          if (nt && (isRoad(nx, ny) || nt.type === 'park' || nt.type === 'plaza')) opts.push({ x: nx, y: ny });
         }
         if (!opts.length) { people.splice(i, 1); continue; }
         const next = opts[Math.floor(Math.random() * opts.length)];
@@ -2418,17 +2553,25 @@
   }
 
   function drawIsoBox(cx, baseY, wRatio, hPx, colTop, colLeft, colRight, tw, th, winColor = null, floors = 0) {
+    const z = cam.zoom;
     const bw = tw * wRatio;
     const bh = th * wRatio;
     const bx = cx;
     const by = baseY - bh / 2;
-    // Soft grounded shadow under box
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    const outlineCol = state.night ? 'rgba(2, 6, 23, 0.55)' : 'rgba(15, 23, 42, 0.34)';
+    const edgeW = Math.max(0.7, 0.9 * z);
+
+    // Crisp isometric directional ground shadow (TheoTown signature!)
+    ctx.fillStyle = state.night ? 'rgba(0, 0, 0, 0.34)' : 'rgba(15, 23, 42, 0.18)';
     ctx.beginPath();
-    ctx.ellipse(bx + 2 * cam.zoom, by + bh * 0.62, bw * 0.56, bh * 0.52, 0, 0, Math.PI * 2);
+    ctx.moveTo(bx, by + bh);
+    ctx.lineTo(bx + bw * 0.58 + hPx * 0.16, by + bh * 0.5 + hPx * 0.08);
+    ctx.lineTo(bx + bw * 0.15 + hPx * 0.16, by + hPx * 0.08);
+    ctx.lineTo(bx - bw * 0.45, by + bh * 0.5);
+    ctx.closePath();
     ctx.fill();
 
-    // Left face
+    // Left sunlit face + crisp outline
     ctx.beginPath();
     ctx.moveTo(bx - bw / 2, by + bh / 2);
     ctx.lineTo(bx, by + bh);
@@ -2437,8 +2580,11 @@
     ctx.closePath();
     ctx.fillStyle = colLeft;
     ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = edgeW;
+    ctx.stroke();
 
-    // Right face
+    // Right shaded face + crisp outline
     ctx.beginPath();
     ctx.moveTo(bx, by + bh);
     ctx.lineTo(bx + bw / 2, by + bh / 2);
@@ -2447,8 +2593,11 @@
     ctx.closePath();
     ctx.fillStyle = colRight;
     ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = edgeW;
+    ctx.stroke();
 
-    // Top face
+    // Top roof face + crisp TheoTown highlight border
     ctx.beginPath();
     ctx.moveTo(bx, by - hPx);
     ctx.lineTo(bx + bw / 2, by + bh / 2 - hPx);
@@ -2457,23 +2606,50 @@
     ctx.closePath();
     ctx.fillStyle = colTop;
     ctx.fill();
+    ctx.strokeStyle = state.night ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = Math.max(0.8, 1.0 * z);
+    ctx.stroke();
 
-    // Windows on faces
+    // Crisp inner roof parapet trim on taller flat roofs
+    if (hPx >= 18 * z) {
+      ctx.beginPath();
+      const ir = 0.78;
+      ctx.moveTo(bx, by - hPx + bh * (1 - ir) / 2);
+      ctx.lineTo(bx + bw * ir / 2, by + bh / 2 - hPx);
+      ctx.lineTo(bx, by + bh - hPx - bh * (1 - ir) / 2);
+      ctx.lineTo(bx - bw * ir / 2, by + bh / 2 - hPx);
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+      ctx.lineWidth = Math.max(0.7, 0.9 * z);
+      ctx.stroke();
+    }
+
+    // Crisp TheoTown pixel-art recessed windows with varied warm/cool lights
     if (winColor && floors > 0) {
-      ctx.fillStyle = winColor;
-      const cols = Math.max(2, Math.round(wRatio * 3.5));
+      const cols = Math.max(2, Math.round(wRatio * 3.8));
+      const wW = Math.max(1.8, 2.8 * z);
+      const wH = Math.max(1.8, 2.9 * z);
       for (let f = 0; f < floors; f++) {
-        const fy = ((f + 0.55) / (floors + 0.3)) * hPx;
+        const fy = ((f + 0.52) / (floors + 0.25)) * hPx;
         for (let c = 0; c < cols; c++) {
           const u = (c + 0.5) / cols;
-          // Left
+          const seed = (Math.floor(cx) + f * 7 + c * 13) % 5;
+          const isLit = state.night ? (seed !== 0) : true;
+          const paneCol = !isLit ? 'rgba(30, 41, 59, 0.65)' : (state.night ? (seed === 1 ? '#fef9c3' : '#fde047') : winColor);
+          // Left face window
           const lx = bx - bw / 2 + u * (bw / 2);
           const ly = by + bh / 2 + u * (bh / 2) - fy;
-          ctx.fillRect(lx - 1.5 * cam.zoom, ly - 1.5 * cam.zoom, 3 * cam.zoom, 2.8 * cam.zoom);
-          // Right
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.fillRect(lx - wW / 2 - 0.5, ly - wH / 2 - 0.5, wW + 1, wH + 1);
+          ctx.fillStyle = paneCol;
+          ctx.fillRect(lx - wW / 2, ly - wH / 2, wW, wH);
+          // Right face window
           const rx = bx + u * (bw / 2);
           const ry = by + bh - u * (bh / 2) - fy;
-          ctx.fillRect(rx - 1.5 * cam.zoom, ry - 1.5 * cam.zoom, 3 * cam.zoom, 2.8 * cam.zoom);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.fillRect(rx - wW / 2 - 0.5, ry - wH / 2 - 0.5, wW + 1, wH + 1);
+          ctx.fillStyle = paneCol;
+          ctx.fillRect(rx - wW / 2, ry - wH / 2, wW, wH);
         }
       }
     }
@@ -2590,1710 +2766,6 @@
         const season = getSeason(state.month).id;
         let gCol = '#58a846';
         if (t.terrain === 'grass') {
+          const checker = (x + y) % 2 === 0;
           if (season === 'winter') {
-            const snows = ['#e2e8f0', '#f1f5f9', '#dbeafe', '#e5e7eb', '#edf2f7'];
-            gCol = state.night ? '#94a3b8' : snows[t.variant % snows.length];
-          } else if (season === 'autumn') {
-            const auts = ['#84a946', '#9ab04c', '#a3a845', '#7ea142', '#95ad49'];
-            gCol = auts[t.variant % auts.length];
-          } else {
-            const greens = ['#59a848', '#529f42', '#60b04e', '#4f9940', '#5cad4a'];
-            gCol = greens[t.variant % greens.length];
-          }
-        } else if (t.terrain === 'sand') {
-          gCol = season === 'winter' ? '#cbd5e1' : '#e2c785';
-        } else if (t.terrain === 'water') {
-          if (season === 'winter') {
-            gCol = state.night ? '#334155' : '#93c5fd';
-          } else {
-            const wave = Math.sin(time * 2.5 + x * 0.8 + y * 0.6) * 8;
-            gCol = state.night ? '#16356b' : `rgb(${36 + wave}, ${134 + wave}, 214)`;
-          }
-        }
-
-        // Overlay tinting
-        if (state.overlay === 'happy' && (t.type === 'res' || t.type === 'com' || t.type === 'ind')) {
-          gCol = t.happy >= 75 ? '#22c55e' : (t.happy >= 50 ? '#eab308' : '#ef4444');
-        } else if (state.overlay === 'utility' && (t.type === 'res' || t.type === 'com' || t.type === 'ind')) {
-          gCol = (t.hasPower && t.hasWater && t.hasRoad) ? '#0ea5e9' : '#f43f5e';
-        }
-
-        // Unexplored Fog of War tile
-        if (t.explored === false) {
-          const fogCol = state.night ? '#1e293b' : '#cbd5e1';
-          const fogStroke = state.night ? 'rgba(255,255,255,0.08)' : 'rgba(100,116,139,0.35)';
-          drawDiamond(cx, cy, tw, th, fogCol, fogStroke);
-          // Drifting soft cloud puffs over frontier
-          const drift = Math.sin(time * 0.9 + x * 0.7 + y * 0.5) * 2.2 * cam.zoom;
-          ctx.fillStyle = state.night ? 'rgba(51,65,85,0.72)' : 'rgba(226,232,240,0.68)';
-          ctx.beginPath();
-          ctx.arc(cx - 6 * cam.zoom + drift, cy + th * 0.46, 7.2 * cam.zoom, 0, Math.PI * 2);
-          ctx.arc(cx + 5 * cam.zoom + drift, cy + th * 0.50, 6.4 * cam.zoom, 0, Math.PI * 2);
-          ctx.arc(cx + drift, cy + th * 0.40, 5.5 * cam.zoom, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = state.night ? 'rgba(100,116,139,0.45)' : 'rgba(255,255,255,0.62)';
-          ctx.beginPath();
-          ctx.arc(cx - 2 * cam.zoom + drift, cy + th * 0.41, 4.5 * cam.zoom, 0, Math.PI * 2);
-          ctx.fill();
-          if (hoverTile && hoverTile.x === x && hoverTile.y === y) {
-            drawDiamond(cx, cy, tw, th, 'rgba(56,189,248,0.28)', '#38bdf8');
-            ctx.fillStyle = '#0f172a';
-            ctx.font = `700 ${Math.max(9, Math.round(11 * cam.zoom))}px Inter, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText(`🧭 $${getExploreCost()}`, cx, cy + th * 0.58);
-          }
-          continue;
-        }
-
-        const gridStroke = state.night ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.09)';
-        drawDiamond(cx, cy, tw, th, gCol, gridStroke);
-
-        // Terrain micro-details (meadow flowers, sand pebbles, water glints)
-        const hz = cam.zoom;
-        if (t.terrain === 'water') {
-          const sh = Math.sin(time * 2.2 + x * 1.1 + y * 0.9);
-          if (sh > 0.25) {
-            ctx.strokeStyle = state.night ? 'rgba(147,197,253,0.35)' : 'rgba(224,242,254,0.72)';
-            ctx.lineWidth = Math.max(1, 1.3 * hz);
-            ctx.beginPath();
-            ctx.moveTo(cx - 6 * hz + sh * 3 * hz, cy + th * 0.48);
-            ctx.lineTo(cx + 4 * hz + sh * 3 * hz, cy + th * 0.48);
-            ctx.stroke();
-          }
-        } else if (t.terrain === 'sand' && t.type === 'empty') {
-          ctx.fillStyle = 'rgba(180, 140, 75, 0.42)';
-          ctx.fillRect(cx - 5 * hz, cy + th * 0.44, 2 * hz, 1.5 * hz);
-          ctx.fillRect(cx + 6 * hz, cy + th * 0.56, 1.8 * hz, 1.4 * hz);
-        } else if (t.terrain === 'grass' && t.type === 'empty') {
-          if (t.variant === 0) {
-            // Tiny meadow flowers
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath();
-            ctx.arc(cx - 7 * hz, cy + th * 0.46, 1.4 * hz, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath();
-            ctx.arc(cx + 5 * hz, cy + th * 0.58, 1.3 * hz, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (t.variant === 2) {
-            // Grass tufts
-            ctx.strokeStyle = 'rgba(22, 101, 52, 0.45)';
-            ctx.lineWidth = Math.max(0.8, 1.1 * hz);
-            ctx.beginPath();
-            ctx.moveTo(cx + 2 * hz, cy + th * 0.54);
-            ctx.lineTo(cx + 0.5 * hz, cy + th * 0.44);
-            ctx.moveTo(cx + 2 * hz, cy + th * 0.54);
-            ctx.lineTo(cx + 4 * hz, cy + th * 0.45);
-            ctx.stroke();
-          }
-        }
-
-        // Render glistening crystalline ore deposit veins with rarity aura
-        if (t.ore && ORES[t.ore] && (t.type === 'empty' || t.type === 'tree')) {
-          const oc = ORES[t.ore].color;
-          const rObj = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
-          if (rObj.glow) {
-            const pulse = 1 + Math.sin(time * 3.2 + x + y) * 0.14;
-            ctx.fillStyle = rObj.glow;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + th * 0.52, 15 * hz * pulse, 8 * hz * pulse, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Dark rock base
-          ctx.fillStyle = '#334155';
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + th * 0.54, 11 * hz, 5.5 * hz, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // Metallic crystal clusters
-          ctx.fillStyle = oc;
-          ctx.beginPath();
-          ctx.arc(cx - 6 * hz, cy + th * 0.51, 3.8 * hz, 0, Math.PI * 2);
-          ctx.arc(cx + 5 * hz, cy + th * 0.45, 4.4 * hz, 0, Math.PI * 2);
-          ctx.arc(cx + 1 * hz, cy + th * 0.60, 3.2 * hz, 0, Math.PI * 2);
-          ctx.fill();
-          // Sparkle glint
-          const sp = 0.4 + 0.6 * Math.abs(Math.sin(time * 2.8 + x + y));
-          ctx.fillStyle = `rgba(255,255,255,${sp.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(cx + 4 * hz, cy + th * 0.42, 1.4 * hz, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Road / Avenue / Highway & Bridge
-        if (isRoad(x, y)) {
-          drawRoadTile(x, y, cx, cy, tw, th, t.type === 'bridge', t.type);
-        }
-
-        // Zone empty pad
-        if ((t.type === 'res' || t.type === 'com' || t.type === 'ind') && t.level === 0) {
-          const padCol = t.type === 'res' ? 'rgba(74, 222, 128, 0.52)'
-            : (t.type === 'com' ? 'rgba(96, 165, 250, 0.52)' : 'rgba(251, 191, 36, 0.52)');
-          const padBorder = t.type === 'res' ? '#16a34a' : (t.type === 'com' ? '#2563eb' : '#d97706');
-          drawDiamond(cx, cy + th * 0.08, tw * 0.84, th * 0.84, padCol, padBorder);
-        }
-
-        // Draw buildings / trees
-        drawTileEntity(t, x, y, cx, cy + th * 0.72, tw, th);
-
-        // Selection & hover highlight
-        if (selectedTile && selectedTile.x === x && selectedTile.y === y) {
-          drawDiamond(cx, cy, tw, th, 'rgba(56, 189, 248, 0.25)', '#38bdf8');
-        } else if (hoverTile && hoverTile.x === x && hoverTile.y === y) {
-          const hCol = activeTool === 'bulldoze' ? 'rgba(248, 113, 113, 0.35)' : 'rgba(255, 255, 255, 0.26)';
-          const hStr = activeTool === 'bulldoze' ? '#ef4444' : '#ffffff';
-          drawDiamond(cx, cy, tw, th, hCol, hStr);
-        }
-      }
-    }
-
-    // Draw cars & pedestrians
-    drawCars(tw, th);
-    drawPeople(tw, th);
-
-    // Draw Particles
-    drawParticles(tw, th);
-
-    // Gentle falling snow in Winter!
-    if (getSeason(state.month).id === 'winter') {
-      ctx.fillStyle = state.night ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.88)';
-      for (let i = 0; i < 46; i++) {
-        const fx = ((i * 197 + time * 24 + Math.sin(time + i) * 18) % cw + cw) % cw;
-        const fy = ((i * 113 + time * 42) % ch + ch) % ch;
-        ctx.beginPath();
-        ctx.arc(fx, fy, (i % 3 === 0) ? 2.1 : 1.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Draw night atmospheric tint + building glows already drawn via bright windows
-    if (state.night) {
-      ctx.fillStyle = 'rgba(8, 15, 38, 0.26)';
-      ctx.fillRect(0, 0, cw, ch);
-    }
-
-    // Active fire flames on burning buildings
-    drawFires(tw, th);
-
-    // Level badges above Level 4+ buildings
-    ctx.textAlign = 'center';
-    ctx.font = `800 ${Math.max(8, Math.round(9.5 * cam.zoom))}px Inter, sans-serif`;
-    for (const [key, t] of state.tileMap.entries()) {
-      if ((t.type === 'res' || t.type === 'com' || t.type === 'ind') && t.level >= 4) {
-        const [x, y] = key.split(',').map(Number);
-        const p = gridToScreen(x + 0.5, y + 0.5);
-        const by = p.y - (52 + Math.min(20, t.level - 3) * 3) * cam.zoom;
-        ctx.fillStyle = 'rgba(15,23,42,0.75)';
-        ctx.beginPath();
-        ctx.arc(p.x, by, 7 * cam.zoom, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.fillText(t.level, p.x, by + 3 * cam.zoom);
-      }
-    }
-
-    // Warning icons above deprived zones
-    drawWarnings(tw, th);
-
-    // Floating texts
-    drawFloatingTexts();
-
-    requestAnimationFrame(render);
-  }
-
-  function drawRoadTile(x, y, cx, cy, tw, th, isBridge, roadType = 'road') {
-    if (isBridge) {
-      const bCol = state.era === 1 ? '#8b5a2b' : '#64748b';
-      const bStr = state.era === 1 ? '#d4a373' : '#cbd5e1';
-      drawDiamond(cx, cy, tw, th, bCol, bStr);
-      // Stone bridge piers & side railing accents
-      ctx.strokeStyle = state.era === 1 ? '#fde68a' : '#e2e8f0';
-      ctx.lineWidth = Math.max(1.4, 2 * cam.zoom);
-      ctx.beginPath();
-      ctx.moveTo(cx - tw * 0.36, cy + th * 0.32);
-      ctx.lineTo(cx, cy + th * 0.14);
-      ctx.moveTo(cx, cy + th * 0.86);
-      ctx.lineTo(cx + tw * 0.36, cy + th * 0.68);
-      ctx.stroke();
-    } else if (roadType === 'highway') {
-      drawDiamond(cx, cy + th * 0.02, tw * 0.96, th * 0.96, '#cbd5e1', null);
-      drawDiamond(cx, cy + th * 0.06, tw * 0.88, th * 0.88, '#1e293b', '#facc15');
-    } else if (roadType === 'avenue') {
-      drawDiamond(cx, cy + th * 0.02, tw * 0.96, th * 0.96, '#d1d5db', null);
-      drawDiamond(cx, cy + th * 0.07, tw * 0.86, th * 0.86, '#334155', '#38bdf8');
-    } else if (state.era === 1) {
-      // Era I: Cozy dirt trail with pebbles
-      drawDiamond(cx, cy + th * 0.05, tw * 0.88, th * 0.88, '#b08968', '#9c6644');
-      ctx.fillStyle = 'rgba(127, 85, 57, 0.35)';
-      ctx.beginPath();
-      ctx.arc(cx - 6 * cam.zoom, cy + th * 0.48, 1.6 * cam.zoom, 0, Math.PI * 2);
-      ctx.arc(cx + 8 * cam.zoom, cy + th * 0.56, 1.3 * cam.zoom, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (state.era === 2) {
-      // Era II: Cobblestone road
-      drawDiamond(cx, cy + th * 0.04, tw * 0.90, th * 0.90, '#6b7280', '#9ca3af');
-      ctx.fillStyle = 'rgba(229, 231, 235, 0.18)';
-      ctx.fillRect(cx - 5 * cam.zoom, cy + th * 0.42, 4 * cam.zoom, 2 * cam.zoom);
-      ctx.fillRect(cx + 3 * cam.zoom, cy + th * 0.52, 4 * cam.zoom, 2 * cam.zoom);
-    } else {
-      // Era III-IV: Asphalt road with curb
-      drawDiamond(cx, cy + th * 0.03, tw * 0.94, th * 0.94, '#9ca3af', null);
-      drawDiamond(cx, cy + th * 0.08, tw * 0.84, th * 0.84, '#334155', '#475569');
-    }
-
-    const center = { x: cx, y: cy + th / 2 };
-    if (state.era >= 3) {
-      ctx.strokeStyle = state.night ? '#fde68a' : '#e2e8f0';
-      ctx.lineWidth = Math.max(1.2, 1.8 * cam.zoom);
-      ctx.setLineDash([4 * cam.zoom, 4 * cam.zoom]);
-      const dirs = [
-        { dx: -1, dy: 0, ox: -tw / 4, oy: -th / 4 },
-        { dx: 1,  dy: 0, ox: tw / 4,  oy: th / 4 },
-        { dx: 0,  dy: -1, ox: tw / 4, oy: -th / 4 },
-        { dx: 0,  dy: 1, ox: -tw / 4, oy: th / 4 }
-      ];
-      for (const d of dirs) {
-        if (isRoad(x + d.dx, y + d.dy)) {
-          ctx.beginPath();
-          ctx.moveTo(center.x, center.y);
-          ctx.lineTo(center.x + d.ox, center.y + d.oy);
-          ctx.stroke();
-        }
-      }
-      ctx.setLineDash([]);
-    }
-
-    // Lantern / Streetlight pole
-    if ((x + y) % 2 === 0 && (state.era >= 2 || state.night)) {
-      const lx = cx + tw * 0.22;
-      const ly = cy + th * 0.42;
-      ctx.strokeStyle = state.era === 1 ? '#78350f' : '#1e293b';
-      ctx.lineWidth = Math.max(1, 1.6 * cam.zoom);
-      ctx.beginPath();
-      ctx.moveTo(lx, ly + 2 * cam.zoom);
-      ctx.lineTo(lx, ly - 8 * cam.zoom);
-      ctx.stroke();
-      if (state.night) {
-        ctx.beginPath();
-        ctx.arc(lx, ly - 8 * cam.zoom, 6 * cam.zoom, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
-        ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.arc(lx, ly - 8 * cam.zoom, 1.8 * cam.zoom, 0, Math.PI * 2);
-      ctx.fillStyle = state.night ? '#fef08a' : '#e2e8f0';
-      ctx.fill();
-    }
-  }
-
-  function drawPitchedRoof(cx, topY, wRatio, roofH, colLeft, colRight, tw, th) {
-    const bw = tw * wRatio;
-    const bh = th * wRatio;
-    const apexY = topY - roofH;
-    // Left slope
-    ctx.beginPath();
-    ctx.moveTo(cx - bw / 2, topY + bh * 0.5);
-    ctx.lineTo(cx, topY + bh);
-    ctx.lineTo(cx, apexY + bh * 0.5);
-    ctx.closePath();
-    ctx.fillStyle = colLeft;
-    ctx.fill();
-    // Right slope
-    ctx.beginPath();
-    ctx.moveTo(cx, topY + bh);
-    ctx.lineTo(cx + bw / 2, topY + bh * 0.5);
-    ctx.lineTo(cx, apexY + bh * 0.5);
-    ctx.closePath();
-    ctx.fillStyle = colRight;
-    ctx.fill();
-    // Back cap
-    ctx.beginPath();
-    ctx.moveTo(cx - bw / 2, topY + bh * 0.5);
-    ctx.lineTo(cx, topY);
-    ctx.lineTo(cx + bw / 2, topY + bh * 0.5);
-    ctx.lineTo(cx, apexY + bh * 0.5);
-    ctx.closePath();
-    ctx.fillStyle = shade(colRight, -18);
-    ctx.fill();
-  }
-
-  function drawTileEntity(t, x, y, cx, by, tw, th) {
-    const z = cam.zoom;
-    const winCol = state.night ? '#fef08a' : 'rgba(186, 230, 253, 0.9)';
-
-    if (t.type === 'tree') {
-      // Soft ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.20)';
-      ctx.beginPath();
-      ctx.ellipse(cx + 3 * z, by + 1 * z, 7.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#6b3e26';
-      ctx.fillRect(cx - 1.8 * z, by - 7 * z, 3.6 * z, 8 * z);
-      if (t.variant % 2 === 0) {
-        // Layered conifer pine tree
-        const c1 = state.night ? '#064e3b' : '#14532d';
-        const c2 = state.night ? '#065f46' : '#15803d';
-        const c3 = state.night ? '#047857' : '#22c55e';
-        ctx.fillStyle = c1;
-        ctx.beginPath(); ctx.moveTo(cx - 9 * z, by - 5 * z); ctx.lineTo(cx, by - 18 * z); ctx.lineTo(cx + 9 * z, by - 5 * z); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = c2;
-        ctx.beginPath(); ctx.moveTo(cx - 7 * z, by - 11 * z); ctx.lineTo(cx, by - 23 * z); ctx.lineTo(cx + 7 * z, by - 11 * z); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = c3;
-        ctx.beginPath(); ctx.moveTo(cx - 4.5 * z, by - 17 * z); ctx.lineTo(cx, by - 27 * z); ctx.lineTo(cx + 4.5 * z, by - 17 * z); ctx.closePath(); ctx.fill();
-      } else {
-        // Lush multi-lobed oak tree
-        ctx.beginPath(); ctx.arc(cx, by - 12 * z, 8.8 * z, 0, Math.PI * 2);
-        ctx.fillStyle = state.night ? '#166534' : '#15803d'; ctx.fill();
-        ctx.beginPath(); ctx.arc(cx - 3.5 * z, by - 15 * z, 5.2 * z, 0, Math.PI * 2);
-        ctx.fillStyle = state.night ? '#15803d' : '#22c55e'; ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 4 * z, by - 11 * z, 4.4 * z, 0, Math.PI * 2);
-        ctx.fillStyle = state.night ? '#14532d' : '#16a34a'; ctx.fill();
-        ctx.beginPath(); ctx.arc(cx - 2 * z, by - 18 * z, 3.2 * z, 0, Math.PI * 2);
-        ctx.fillStyle = state.night ? '#22c55e' : '#4ade80'; ctx.fill();
-      }
-      return;
-    }
-
-    if (t.type === 'res' && t.level > 0) {
-      if (t.level === 1) {
-        // Era I: Древнерусская изба (log cabin with carved roof & log stripes)
-        // Era II+: Купеческий / современный домик
-        const wallL = state.era === 1 ? '#b07d48' : (state.era === 2 ? '#f5efe6' : '#f8fafc');
-        const wallR = state.era === 1 ? '#8d5f32' : (state.era === 2 ? '#e2d7c5' : '#e2e8f0');
-        const roofL = state.era === 1 ? '#92400e' : (state.era === 2 ? '#15803d' : ['#dc2626', '#ea580c', '#0284c7', '#16a34a'][t.variant % 4]);
-        const roofR = shade(roofL, -24);
-        const h = 14 * z;
-        drawIsoBox(cx, by, 0.58, h, wallL, wallL, wallR, tw, th, state.night ? '#fde047' : (state.era === 1 ? '#7c2d12' : '#bae6fd'), 1);
-        // Horizontal log texture lines in Ancient Rus
-        if (state.era === 1) {
-          ctx.strokeStyle = 'rgba(69, 39, 19, 0.45)';
-          ctx.lineWidth = Math.max(0.7, 1 * z);
-          for (let lg = 3; lg <= 11; lg += 3.5) {
-            ctx.beginPath();
-            ctx.moveTo(cx - tw * 0.28, by - th * 0.14 - lg * z);
-            ctx.lineTo(cx, by - lg * z);
-            ctx.stroke();
-          }
-        }
-        // Tiny wooden door
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(cx - 6 * z, by - 6 * z, 4 * z, 6.5 * z);
-        // Pitched gable roof
-        const bh = th * 0.58;
-        drawPitchedRoof(cx, by - bh / 2 - h, 0.64, 12 * z, roofL, roofR, tw, th);
-        // Carved ridge ornament (конёк) on Ancient Rus izba roof
-        if (state.era === 1) {
-          ctx.strokeStyle = '#fde68a';
-          ctx.lineWidth = Math.max(1, 1.4 * z);
-          ctx.beginPath();
-          ctx.moveTo(cx - 2 * z, by - bh / 2 - h - 10 * z);
-          ctx.lineTo(cx + 2 * z, by - bh / 2 - h - 10 * z);
-          ctx.stroke();
-        }
-        // Chimney + occasional smoke
-        drawIsoBox(cx + 6 * z, by - h - 5 * z, 0.11, 7 * z, '#78716c', '#a8a29e', '#57534e', tw, th);
-        if (Math.random() < 0.015) addSmoke(x + 0.55, y + 0.42);
-        // Garden bush
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath();
-        ctx.arc(cx - 12 * z, by - 1 * z, 3.2 * z, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (t.level === 2) {
-        // Detailed Townhouse / Apartment block with cornice, windows, door awning & balcony
-        const wallL = ['#fef3c7', '#e0f2fe', '#fce7f3', '#f1f5f9'][t.variant % 4];
-        const wallR = shade(wallL, -22);
-        const roofCol = ['#b91c1c', '#1d4ed8', '#334155', '#0f766e'][t.variant % 4];
-        const h = 29 * z;
-        drawIsoBox(cx, by, 0.66, h, roofCol, wallL, wallR, tw, th, winCol, 2);
-        // Entrance door & awning
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(cx - 8 * z, by - 7 * z, 5 * z, 7 * z);
-        ctx.fillStyle = roofCol;
-        ctx.fillRect(cx - 9.5 * z, by - 8 * z, 8 * z, 2.2 * z);
-        // Pitched trim or rooftop box
-        drawIsoBox(cx, by - h - 1 * z, 0.34, 4.5 * z, shade(roofCol, 15), shade(roofCol, -10), shade(roofCol, -24), tw, th);
-        // Tiny side balcony bar
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.lineWidth = Math.max(1, 1.2 * z);
-        ctx.beginPath();
-        ctx.moveTo(cx + 3 * z, by - 14 * z);
-        ctx.lineTo(cx + 12 * z, by - 19 * z);
-        ctx.stroke();
-      } else {
-        // High-rise residential tower with rooftop garden & antenna
-        const h = 50 * z;
-        drawIsoBox(cx, by, 0.72, h, '#cbd5e1', '#f1f5f9', '#94a3b8', tw, th, winCol, 5);
-        // Rooftop parapet & greenery
-        drawIsoBox(cx, by - h, 0.56, 4 * z, '#22c55e', '#16a34a', '#15803d', tw, th);
-        drawIsoBox(cx + 4 * z, by - h - 2 * z, 0.22, 6 * z, '#e2e8f0', '#94a3b8', '#64748b', tw, th);
-        // Antenna
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = Math.max(1, 1.5 * z);
-        ctx.beginPath();
-        ctx.moveTo(cx + 4 * z, by - h - 7 * z);
-        ctx.lineTo(cx + 4 * z, by - h - 17 * z);
-        ctx.stroke();
-        if (state.night) {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(cx + 4 * z, by - h - 17 * z, 1.8 * z, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      return;
-    }
-
-    if (t.type === 'com' && t.level > 0) {
-      if (t.level === 1) {
-        // Era I: Деревянное торжище с красным навесом | Era II+: Магазин
-        const h = state.era === 1 ? 15 * z : 18 * z;
-        const tTop = state.era === 1 ? '#b91c1c' : (state.era === 2 ? '#15803d' : '#2563eb');
-        const tWallL = state.era === 1 ? '#c6935c' : (state.era === 2 ? '#fef3c7' : '#eff6ff');
-        const tWallR = state.era === 1 ? '#a47148' : (state.era === 2 ? '#fde68a' : '#bfdbfe');
-        drawIsoBox(cx, by, 0.64, h, tTop, tWallL, tWallR, tw, th, winCol, 1);
-        if (state.era === 1) {
-          drawPitchedRoof(cx, by - th * 0.64 / 2 - h, 0.68, 9 * z, '#b91c1c', '#991b1b', tw, th);
-        }
-        // Striped market awning
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(cx - 10 * z, by - 7.5 * z, 9 * z, 3 * z);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(cx - 7 * z, by - 7.5 * z, 3 * z, 3 * z);
-        // Signboard on roof
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(cx - 5 * z, by - h - 4 * z, 10 * z, 3.5 * z);
-      } else if (t.level === 2) {
-        const h = 34 * z;
-        drawIsoBox(cx, by, 0.70, h, '#1e40af', '#93c5fd', '#3b82f6', tw, th, winCol, 3);
-        drawIsoBox(cx, by - h, 0.38, 5 * z, '#60a5fa', '#2563eb', '#1d4ed8', tw, th);
-        // Glowing sign strip
-        ctx.fillStyle = state.night ? '#38bdf8' : '#fef08a';
-        ctx.fillRect(cx - 8 * z, by - h + 4 * z, 6 * z, 2.2 * z);
-      } else {
-        // Glass skyscraper with spire
-        const h = 60 * z;
-        drawIsoBox(cx, by, 0.74, h, '#38bdf8', '#7dd3fc', '#0284c7', tw, th, state.night ? '#fef9c3' : '#e0f2fe', 6);
-        drawIsoBox(cx, by - h, 0.44, 9 * z, '#bae6fd', '#38bdf8', '#0369a1', tw, th);
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = Math.max(1.2, 2 * z);
-        ctx.beginPath();
-        ctx.moveTo(cx, by - h - 9 * z);
-        ctx.lineTo(cx, by - h - 22 * z);
-        ctx.stroke();
-      }
-      return;
-    }
-
-    if (t.type === 'mine') {
-      const oc = (t.ore && ORES[t.ore]) ? ORES[t.ore].color : '#94a3b8';
-      // Mine shed & dark shaft
-      drawIsoBox(cx, by, 0.70, 14 * z, '#57534e', '#78716c', '#44403c', tw, th);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - 7 * z, by - 9 * z, 7 * z, 9 * z);
-      // Steel headframe tower
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = Math.max(1.4, 2 * z);
-      ctx.beginPath();
-      ctx.moveTo(cx + 2 * z, by - 6 * z);
-      ctx.lineTo(cx + 8 * z, by - 26 * z);
-      ctx.lineTo(cx + 14 * z, by - 6 * z);
-      ctx.stroke();
-      // Warm pulsing mine entrance lantern
-      const mg = 0.55 + 0.35 * Math.sin(time * 5 + x);
-      ctx.fillStyle = `rgba(254, 240, 138, ${mg.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(cx - 3.5 * z, by - 8 * z, 2.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      const mRar = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
-      if (mRar.glow) {
-        ctx.fillStyle = mRar.glow;
-        ctx.beginPath();
-        ctx.ellipse(cx - 8 * z, by - 2 * z, 9 * z, 5 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Glittering ore heap
-      ctx.fillStyle = oc;
-      ctx.beginPath();
-      ctx.arc(cx - 10 * z, by - 2 * z, 4.5 * z, 0, Math.PI * 2);
-      ctx.arc(cx - 6 * z, by - 4 * z, 3.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.beginPath();
-      ctx.arc(cx - 8 * z, by - 4 * z, 1.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'ind' && t.level > 0) {
-      const h = (15 + t.level * 7) * z;
-      drawIsoBox(cx, by, 0.72, h, '#78350f', '#fbbf24', '#d97706', tw, th, null, 0);
-      // Loading bay door
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(cx - 9 * z, by - 7 * z, 7 * z, 7 * z);
-      // Dual chimneys
-      drawIsoBox(cx + 8 * z, by - 4 * z, 0.14, h + 13 * z, '#475569', '#64748b', '#334155', tw, th);
-      if (t.level >= 2) {
-        drawIsoBox(cx + 1 * z, by - 6 * z, 0.13, h + 10 * z, '#475569', '#64748b', '#334155', tw, th);
-      }
-      if (Math.random() < 0.035) addSmoke(x + 0.6, y + 0.4);
-      return;
-    }
-
-    if (t.type === 'power') {
-      drawIsoBox(cx, by, 0.74, 24 * z, '#475569', '#94a3b8', '#64748b', tw, th, '#fde047', 1);
-      drawIsoBox(cx - 8 * z, by - 2 * z, 0.2, 42 * z, '#ef4444', '#e2e8f0', '#cbd5e1', tw, th);
-      drawIsoBox(cx + 8 * z, by - 2 * z, 0.2, 38 * z, '#ef4444', '#e2e8f0', '#cbd5e1', tw, th);
-      if (Math.random() < 0.06) addSmoke(x + 0.35, y + 0.35);
-      return;
-    }
-
-    if (t.type === 'solar') {
-      if (state.era === 1) {
-        // Era I: Cozy rotating wooden windmill!
-        drawIsoBox(cx, by, 0.36, 18 * z, '#92400e', '#d97706', '#b45309', tw, th);
-        const angle = time * 1.1 + x + y;
-        ctx.save();
-        ctx.translate(cx, by - 16 * z);
-        ctx.rotate(angle);
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = Math.max(1.5, 2.5 * z);
-        for (let b = 0; b < 4; b++) {
-          ctx.rotate(Math.PI / 2);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(0, -13 * z);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
-          ctx.fillRect(0.5 * z, -12 * z, 3.5 * z, 8 * z);
-        }
-        ctx.restore();
-      } else {
-        drawIsoBox(cx, by, 0.72, 6 * z, '#0284c7', '#1e3a8a', '#1d4ed8', tw, th);
-        ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = Math.max(1, z);
-        ctx.beginPath();
-        ctx.moveTo(cx - tw * 0.22, by - th * 0.35);
-        ctx.lineTo(cx + tw * 0.22, by - th * 0.35);
-        ctx.stroke();
-      }
-      return;
-    }
-
-    if (t.type === 'water') {
-      if (state.era === 1) {
-        // Era I: Village stone well with wooden roof
-        ctx.fillStyle = '#94a3b8';
-        ctx.beginPath();
-        ctx.ellipse(cx, by - 3 * z, 9 * z, 5 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0ea5e9';
-        ctx.beginPath();
-        ctx.ellipse(cx, by - 4 * z, 6.2 * z, 3.2 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = Math.max(1.4, 2 * z);
-        ctx.beginPath();
-        ctx.moveTo(cx - 6 * z, by - 4 * z);
-        ctx.lineTo(cx - 6 * z, by - 16 * z);
-        ctx.moveTo(cx + 6 * z, by - 4 * z);
-        ctx.lineTo(cx + 6 * z, by - 16 * z);
-        ctx.stroke();
-        drawPitchedRoof(cx, by - 20 * z, 0.44, 7 * z, '#b45309', '#92400e', tw, th);
-      } else {
-        // Steel water tower
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = Math.max(1.5, 2.2 * z);
-        ctx.beginPath();
-        ctx.moveTo(cx - 7 * z, by);
-        ctx.lineTo(cx - 4 * z, by - 18 * z);
-        ctx.moveTo(cx + 7 * z, by);
-        ctx.lineTo(cx + 4 * z, by - 18 * z);
-        ctx.stroke();
-        drawIsoBox(cx, by - 14 * z, 0.46, 15 * z, '#0ea5e9', '#38bdf8', '#0284c7', tw, th);
-      }
-      return;
-    }
-
-    if (t.type === 'park') {
-      if (state.era === 1) {
-        // Village square with cozy animated campfire
-        ctx.fillStyle = 'rgba(180, 83, 9, 0.32)';
-        ctx.beginPath();
-        ctx.ellipse(cx, by - 2 * z, 11 * z, 5.5 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-        const flick = Math.sin(time * 9 + x) * 1.4 * z;
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.arc(cx, by - 5 * z, 4.5 * z + flick * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.arc(cx, by - 6 * z - flick * 0.3, 2.5 * z, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Fountain center
-        ctx.beginPath();
-        ctx.ellipse(cx, by - 3 * z, 10 * z, 5 * z, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fill();
-        const jet = Math.sin(time * 5) * 1.5 * z;
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(cx, by - 7 * z - jet, 2.2 * z, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.arc(cx - 11 * z, by - 10 * z, 6 * z, 0, Math.PI * 2);
-      ctx.fillStyle = '#22c55e';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx + 11 * z, by - 10 * z, 5.5 * z, 0, Math.PI * 2);
-      ctx.fillStyle = '#16a34a';
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'fire') {
-      drawIsoBox(cx, by, 0.72, 22 * cam.zoom, '#b91c1c', '#ef4444', '#dc2626', tw, th, '#fef08a', 1);
-      drawIsoBox(cx, by - 22 * cam.zoom, 0.34, 8 * cam.zoom, '#fca5a5', '#f87171', '#ef4444', tw, th);
-      return;
-    }
-
-    if (t.type === 'nuclear') {
-      drawIsoBox(cx, by, 0.78, 18 * z, '#94a3b8', '#cbd5e1', '#64748b', tw, th);
-      // Cooling tower
-      drawIsoBox(cx - 6 * z, by - 4 * z, 0.34, 44 * z, '#e2e8f0', '#f8fafc', '#cbd5e1', tw, th);
-      drawIsoBox(cx + 9 * z, by - 2 * z, 0.28, 30 * z, '#fde047', '#facc15', '#eab308', tw, th);
-      if (Math.random() < 0.06) addSmoke(x + 0.35, y + 0.4);
-      return;
-    }
-
-    if (t.type === 'pump') {
-      drawIsoBox(cx, by, 0.72, 22 * z, '#0284c7', '#38bdf8', '#0369a1', tw, th, '#e0f2fe', 1);
-      drawIsoBox(cx + 6 * z, by - 2 * z, 0.28, 30 * z, '#0ea5e9', '#7dd3fc', '#0284c7', tw, th);
-      return;
-    }
-
-    if (t.type === 'mall') {
-      drawIsoBox(cx, by, 0.82, 26 * z, '#38bdf8', '#e0f2fe', '#7dd3fc', tw, th, state.night ? '#fef08a' : '#bae6fd', 2);
-      drawIsoBox(cx, by - 26 * z, 0.56, 6 * z, '#f43f5e', '#fb7185', '#e11d48', tw, th);
-      return;
-    }
-
-    if (t.type === 'plaza') {
-      drawDiamond(cx, by - th * 0.68, tw * 0.9, th * 0.9, '#e2e8f0', '#94a3b8');
-      ctx.beginPath();
-      ctx.ellipse(cx, by - 4 * z, 11 * z, 5.5 * z, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fill();
-      drawIsoBox(cx, by - 6 * z, 0.14, 18 * z, '#facc15', '#fde047', '#eab308', tw, th);
-      return;
-    }
-
-    if (t.type === 'police') {
-      drawIsoBox(cx, by, 0.72, 22 * z, '#1e3a8a', '#3b82f6', '#1d4ed8', tw, th, '#e0f2fe', 2);
-      ctx.fillStyle = state.night ? '#60a5fa' : '#facc15';
-      ctx.beginPath();
-      ctx.arc(cx, by - 26 * z, 3.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'chronicle') {
-      // Древнерусская школа летописцев (высокий терем с янтарными окнами)
-      drawIsoBox(cx, by, 0.72, 18 * z, '#92400e', '#c6935c', '#a47148', tw, th, '#fef08a', 1);
-      drawPitchedRoof(cx, by - th * 0.72 / 2 - 18 * z, 0.74, 13 * z, '#b45309', '#78350f', tw, th);
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(cx, by - 30 * z, 2.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'library') {
-      // Классическая библиотека с колоннами и зелёным куполом
-      drawIsoBox(cx, by, 0.76, 20 * z, '#0f766e', '#f8fafc', '#e2e8f0', tw, th, winCol, 2);
-      // Column accents
-      ctx.fillStyle = '#cbd5e1';
-      for (let c = -9; c <= -1; c += 4) {
-        ctx.fillRect(cx + c * z, by - 14 * z, 1.8 * z, 13 * z);
-      }
-      // Dome
-      ctx.fillStyle = '#14b8a6';
-      ctx.beginPath();
-      ctx.arc(cx, by - 22 * z, 8 * z, Math.PI, 0);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'academy') {
-      // Современный НИИ / Технопарк со стеклянным куполом
-      drawIsoBox(cx, by, 0.84, 24 * z, '#0284c7', '#e0f2fe', '#bae6fd', tw, th, state.night ? '#7dd3fc' : '#38bdf8', 2);
-      ctx.fillStyle = state.night ? 'rgba(56,189,248,0.85)' : 'rgba(14,165,233,0.8)';
-      ctx.beginPath();
-      ctx.arc(cx, by - 25 * z, 10 * z, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(cx, by - 36 * z, 2.5 * z, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'bathhouse') {
-      drawIsoBox(cx, by, 0.62, 13 * z, '#92400e', '#b07d48', '#8d5f32', tw, th, '#fef08a', 1);
-      drawPitchedRoof(cx, by - th * 0.62 / 2 - 13 * z, 0.66, 9 * z, '#b45309', '#78350f', tw, th);
-      if (Math.random() < 0.08) addSmoke(x + 0.5, y + 0.5);
-      return;
-    }
-    if (t.type === 'boiler') {
-      drawIsoBox(cx, by, 0.72, 20 * z, '#991b1b', '#dc2626', '#b91c1c', tw, th, '#fde047', 1);
-      drawIsoBox(cx + 7 * z, by - 2 * z, 0.18, 36 * z, '#475569', '#64748b', '#334155', tw, th);
-      if (Math.random() < 0.07) addSmoke(x + 0.6, y + 0.4);
-      return;
-    }
-    if (t.type === 'geo') {
-      drawIsoBox(cx, by, 0.76, 22 * z, '#ea580c', '#fed7aa', '#fdba74', tw, th, '#fef08a', 2);
-      drawIsoBox(cx - 6 * z, by - 2 * z, 0.24, 34 * z, '#f97316', '#cbd5e1', '#94a3b8', tw, th);
-      return;
-    }
-    if (t.type === 'granary') {
-      drawIsoBox(cx, by, 0.66, 15 * z, '#a16207', '#eab308', '#ca8a04', tw, th);
-      drawPitchedRoof(cx, by - th * 0.66 / 2 - 15 * z, 0.70, 9 * z, '#ca8a04', '#a16207', tw, th);
-      return;
-    }
-    if (t.type === 'church') {
-      drawIsoBox(cx, by, 0.74, 24 * z, '#f8fafc', '#ffffff', '#e2e8f0', tw, th, '#fef08a', 2);
-      drawIsoBox(cx, by - 24 * z, 0.34, 14 * z, '#f8fafc', '#f1f5f9', '#cbd5e1', tw, th);
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(cx, by - 40 * z, 6.5 * z, Math.PI, 0);
-      ctx.fill();
-      return;
-    }
-    if (t.type === 'theater') {
-      drawIsoBox(cx, by, 0.78, 24 * z, '#7f1d1d', '#fef3c7', '#fde68a', tw, th, winCol, 2);
-      drawPitchedRoof(cx, by - th * 0.78 / 2 - 24 * z, 0.80, 10 * z, '#b91c1c', '#991b1b', tw, th);
-      return;
-    }
-    if (t.type === 'spaceport') {
-      drawIsoBox(cx, by, 0.88, 16 * z, '#475569', '#e2e8f0', '#94a3b8', tw, th, '#38bdf8', 1);
-      // Sleek white rocket on launchpad
-      drawIsoBox(cx, by - 16 * z, 0.18, 38 * z, '#ef4444', '#f8fafc', '#cbd5e1', tw, th);
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.moveTo(cx - 5 * z, by - 52 * z); ctx.lineTo(cx, by - 64 * z); ctx.lineTo(cx + 5 * z, by - 52 * z); ctx.closePath(); ctx.fill();
-      return;
-    }
-    if (t.type === 'school') {
-      drawIsoBox(cx, by, 0.76, 20 * z, '#ea580c', '#fed7aa', '#fdba74', tw, th, winCol, 2);
-      drawPitchedRoof(cx, by - th * 0.76 / 2 - 20 * z, 0.78, 9 * z, '#c2410c', '#9a3412', tw, th);
-      return;
-    }
-
-    if (t.type === 'uni') {
-      drawIsoBox(cx, by, 0.80, 28 * z, '#4c1d95', '#ede9fe', '#c4b5fd', tw, th, winCol, 3);
-      drawIsoBox(cx, by - 28 * z, 0.42, 14 * z, '#7c3aed', '#a78bfa', '#6d28d9', tw, th);
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(cx, by - 45 * z, 3 * z, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    if (t.type === 'clinic') {
-      drawIsoBox(cx, by, 0.72, 28 * cam.zoom, '#f8fafc', '#ffffff', '#e2e8f0', tw, th, '#7dd3fc', 2);
-      // Red cross on roof
-      ctx.fillStyle = '#ef4444';
-      const z = cam.zoom;
-      ctx.fillRect(cx - 6 * z, by - 34 * z, 12 * z, 3.2 * z);
-      ctx.fillRect(cx - 1.6 * z, by - 38.5 * z, 3.2 * z, 12 * z);
-    }
-  }
-
-  function drawCars(tw, th) {
-    const z = cam.zoom;
-    for (const c of cars) {
-      const gx = c.x + (c.tx - c.x) * c.prog;
-      const gy = c.y + (c.ty - c.y) * c.prog;
-      const p = gridToScreen(gx + 0.5, gy + 0.5);
-      const dx = c.tx - c.x;
-      const dy = c.ty - c.y;
-      const dirX = (dx - dy) >= 0 ? 1 : -1;
-
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.32)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 1.5 * z, 7.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (state.era === 1) {
-        // Era I: Detailed wooden cart with wheels & tiny driver
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(p.x - 6 * z, p.y - 4.5 * z, 12 * z, 4.5 * z);
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(p.x - 5 * z, p.y - 6 * z, 10 * z, 2 * z);
-        // Wheels
-        ctx.fillStyle = '#292524';
-        ctx.beginPath();
-        ctx.arc(p.x - 4 * z, p.y + 0.4 * z, 2 * z, 0, Math.PI * 2);
-        ctx.arc(p.x + 4 * z, p.y + 0.4 * z, 2 * z, 0, Math.PI * 2);
-        ctx.fill();
-        // Tiny driver head
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.arc(p.x + dirX * 2.5 * z, p.y - 8 * z, 1.8 * z, 0, Math.PI * 2);
-        ctx.fill();
-        continue;
-      }
-
-      // Era II+: Sedan / Taxi / Van / Bus with cabin, windshield, wheels & lights
-      const bodyW = c.kind === 'bus' ? 16 * z : (c.kind === 'van' ? 13.5 * z : 12 * z);
-      const bodyH = c.kind === 'bus' ? 6.5 * z : (c.kind === 'van' ? 6 * z : 4.2 * z);
-
-      // Lower body
-      ctx.fillStyle = c.color;
-      ctx.beginPath();
-      ctx.roundRect(p.x - bodyW / 2, p.y - bodyH - 0.5 * z, bodyW, bodyH, 2 * z);
-      ctx.fill();
-
-      // Cabin / roof
-      if (c.kind === 'sedan' || c.kind === 'taxi') {
-        ctx.fillStyle = shade(c.color, 25);
-        ctx.beginPath();
-        ctx.roundRect(p.x - bodyW * 0.32, p.y - bodyH - 3.6 * z, bodyW * 0.64, 3.8 * z, 1.5 * z);
-        ctx.fill();
-        // Windshield
-        ctx.fillStyle = state.night ? '#fef08a' : '#bae6fd';
-        ctx.fillRect(p.x + dirX * 1 * z - 1.8 * z, p.y - bodyH - 3 * z, 3.6 * z, 2.2 * z);
-        if (c.kind === 'taxi') {
-          ctx.fillStyle = '#111827';
-          ctx.fillRect(p.x - 1.8 * z, p.y - bodyH - 4.8 * z, 3.6 * z, 1.4 * z);
-        }
-      } else if (c.kind === 'bus') {
-        ctx.fillStyle = state.night ? '#fef08a' : '#e0f2fe';
-        for (let w = -5; w <= 5; w += 3.5) {
-          ctx.fillRect(p.x + w * z - 1.2 * z, p.y - bodyH + 0.8 * z, 2.4 * z, 2.4 * z);
-        }
-      }
-
-      // Wheels
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(p.x - bodyW * 0.28, p.y + 0.2 * z, 1.8 * z, 0, Math.PI * 2);
-      ctx.arc(p.x + bodyW * 0.28, p.y + 0.2 * z, 1.8 * z, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Headlights & Taillights at night
-      if (state.night) {
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
-        ctx.beginPath();
-        ctx.arc(p.x + dirX * (bodyW / 2 + 1 * z), p.y - 2 * z, 3 * z, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(p.x - dirX * (bodyW / 2), p.y - 2 * z, 1.6 * z, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  function drawPeople(tw, th) {
-    const z = cam.zoom;
-    for (const pe of people) {
-      const gx = pe.x + (pe.tx - pe.x) * pe.prog + pe.sideOffset * 0.5;
-      const gy = pe.y + (pe.ty - pe.y) * pe.prog - pe.sideOffset * 0.35;
-      const p = gridToScreen(gx + 0.5, gy + 0.5);
-      const bob = Math.abs(Math.sin(pe.phase)) * 1.4 * z;
-      // Tiny shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 0.5 * z, 2.1 * z, 1 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Legs (alternating step)
-      const step = Math.sin(pe.phase) * 1.1 * z;
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = Math.max(1, 1.3 * z);
-      ctx.beginPath();
-      ctx.moveTo(p.x - 0.8 * z, p.y - 2.5 * z);
-      ctx.lineTo(p.x - 0.8 * z - step * 0.4, p.y);
-      ctx.moveTo(p.x + 0.8 * z, p.y - 2.5 * z);
-      ctx.lineTo(p.x + 0.8 * z + step * 0.4, p.y);
-      ctx.stroke();
-      // Torso
-      ctx.fillStyle = pe.shirt;
-      ctx.fillRect(p.x - 1.7 * z, p.y - 6.2 * z - bob, 3.4 * z, 3.8 * z);
-      // Head
-      ctx.fillStyle = pe.skin;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 8 * z - bob, 1.7 * z, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function drawParticles(tw, th) {
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.life -= pt.smoke ? 0.012 : 0.032;
-      if (pt.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-      if (pt.isGrid) {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        const p = gridToScreen(pt.x, pt.y);
-        ctx.globalAlpha = pt.life * 0.55;
-        ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - 38 * cam.zoom, pt.size * cam.zoom, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.09;
-        ctx.globalAlpha = pt.life;
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
-
-  function drawFires(tw, th) {
-    const z = cam.zoom;
-    for (const f of state.fires) {
-      const p = gridToScreen(f.x + 0.5, f.y + 0.5);
-      const flick = Math.sin(time * 14 + f.x) * 3 * z;
-      // Glow
-      ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 16 * z, 18 * z, 0, Math.PI * 2);
-      ctx.fill();
-      // Flame body
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(p.x - 8 * z, p.y - 8 * z);
-      ctx.quadraticCurveTo(p.x, p.y - 36 * z - flick, p.x + 8 * z, p.y - 8 * z);
-      ctx.closePath();
-      ctx.fill();
-      // Inner flame
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.moveTo(p.x - 4 * z, p.y - 9 * z);
-      ctx.quadraticCurveTo(p.x, p.y - 25 * z + flick * 0.5, p.x + 4 * z, p.y - 9 * z);
-      ctx.closePath();
-      ctx.fill();
-      if (Math.random() < 0.14) addSmoke(f.x + 0.5, f.y + 0.5);
-    }
-  }
-
-  function drawWarnings(tw, th) {
-    const pulse = Math.sin(time * 5) * 3;
-    ctx.font = `${Math.max(10, Math.round(13 * cam.zoom))}px sans-serif`;
-    ctx.textAlign = 'center';
-    for (const [key, t] of state.tileMap.entries()) {
-      const [x, y] = key.split(',').map(Number);
-      {
-        if (t.type !== 'res' && t.type !== 'com' && t.type !== 'ind') continue;
-        let icon = '';
-        if (!t.hasPower) icon = '⚡';
-        else if (!t.hasWater) icon = '💧';
-        else if (!t.hasRoad) icon = '🛣';
-        if (icon) {
-          const p = gridToScreen(x + 0.5, y + 0.5);
-          const py = p.y - (26 + t.level * 12) * cam.zoom + pulse;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-          ctx.beginPath();
-          ctx.arc(p.x, py - 4, 9 * cam.zoom, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillText(icon, p.x, py);
-        }
-      }
-    }
-  }
-
-  function drawFloatingTexts() {
-    ctx.textAlign = 'center';
-    ctx.font = '700 12px Inter, sans-serif';
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-      const ft = floatingTexts[i];
-      ft.life -= 0.018;
-      if (ft.life <= 0) {
-        floatingTexts.splice(i, 1);
-        continue;
-      }
-      const p = gridToScreen(ft.gx, ft.gy);
-      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText(ft.text, p.x + 1, p.y - 26 - (1 - ft.life) * 32 + 1);
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, p.x, p.y - 26 - (1 - ft.life) * 32);
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  // --- Simulation Ticker ---
-  let simTimer = null;
-  function startSimLoop() {
-    if (simTimer) clearInterval(simTimer);
-    let lastClockUi = 0;
-    simTimer = setInterval(() => {
-      if (state.speed === 0) return;
-      const moveScale = Math.min(4, state.speed === 1 ? 1 : (state.speed <= 10 ? 1.8 : 2.8));
-      updateCars(moveScale);
-      updatePeople(moveScale);
-      // 1 month = 1 real hour (3600 seconds) at 1x speed (20 ticks/sec -> 72,000 ticks/month)
-      state.dayProg += (1 / 72000) * state.speed;
-      if (state.dayProg >= 1) {
-        state.dayProg = 0;
-        simulateMonth();
-      }
-      const now = Date.now();
-      if (now - lastClockUi > 350) {
-        lastClockUi = now;
-        updateDateClock();
-      }
-    }, 50);
-  }
-
-  // --- Pointer / Touch Handling (Pan, Zoom, Paint) ---
-  const pointers = new Map();
-  let isDragging = false;
-  let lastDragDist = 0;
-  let startPtr = null;
-
-  canvas.addEventListener('pointerdown', (e) => {
-    ensureAudio();
-    if (!soundMuted) startOrSwitchMusic(getSeason(state.month).id, false);
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 1) {
-      startPtr = { x: e.clientX, y: e.clientY };
-      isDragging = false;
-      const g = screenToGrid(e.clientX, e.clientY);
-      hoverTile = g;
-      if (activeTool !== 'inspect' && e.button === 0) {
-        // Right click pans, left click builds on non-inspect
-        if (g) applyTool(g.x, g.y, false);
-      }
-    } else if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      lastDragDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    }
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    const g = screenToGrid(e.clientX, e.clientY);
-    hoverTile = g;
-
-    if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.size === 2) {
-      const pts = Array.from(pointers.values());
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (lastDragDist > 0) {
-        cam.zoom = clamp(cam.zoom * (dist / lastDragDist), 0.45, 2.2);
-      }
-      lastDragDist = dist;
-      cam.x += dx * 0.5;
-      cam.y += dy * 0.5;
-      return;
-    }
-
-    if (startPtr && Math.hypot(e.clientX - startPtr.x, e.clientY - startPtr.y) > 6) {
-      isDragging = true;
-    }
-
-    if (activeTool === 'inspect' || e.buttons === 2) {
-      cam.x += dx;
-      cam.y += dy;
-    } else if (isDragging && g && (activeTool === 'road' || activeTool === 'bulldoze' || activeTool === 'res' || activeTool === 'com' || activeTool === 'ind')) {
-      applyTool(g.x, g.y, true);
-    }
-  });
-
-  canvas.addEventListener('pointerup', (e) => {
-    const wasTap = !isDragging && pointers.size === 1;
-    pointers.delete(e.pointerId);
-    if (wasTap && activeTool === 'inspect') {
-      const g = screenToGrid(e.clientX, e.clientY);
-      if (g) applyTool(g.x, g.y, false);
-      else closeInspector();
-    }
-    if (pointers.size < 2) lastDragDist = 0;
-  });
-
-  canvas.addEventListener('pointercancel', (e) => {
-    pointers.delete(e.pointerId);
-  });
-
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.91;
-    cam.zoom = clamp(cam.zoom * factor, 0.45, 2.2);
-  }, { passive: false });
-
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  // --- UI Rendering ---
-  function updateHUD() {
-    const cashEl = document.getElementById('uiCash');
-    cashEl.textContent = `$${state.cash.toLocaleString('ru-RU')}`;
-    cashEl.classList.toggle('neg', state.cash < 0);
-
-    const inc = state.stats.income;
-    document.getElementById('uiIncome').textContent = `(${inc >= 0 ? '+' : ''}$${inc})`;
-    document.getElementById('uiPop').textContent = `👥 ${state.stats.pop}`;
-
-    const pwEl = document.getElementById('uiPower');
-    pwEl.textContent = `⚡ ${state.stats.powerUse}/${state.stats.powerGen}`;
-    pwEl.classList.toggle('warn', state.stats.powerUse > state.stats.powerGen);
-
-    const wtEl = document.getElementById('uiWater');
-    wtEl.textContent = `💧 ${state.stats.waterUse}/${state.stats.waterGen}`;
-    wtEl.classList.toggle('warn', state.stats.waterUse > state.stats.waterGen);
-
-    const face = state.stats.happy >= 75 ? '😊' : (state.stats.happy >= 50 ? '😐' : '😟');
-    document.getElementById('uiHappy').textContent = `${face} ${state.stats.happy}%`;
-    const eraObj = getEraInfo(state.era);
-    const nextEra = getEraInfo(state.era + 1);
-    const eduHint = (nextEra && state.stats.edu < nextEra.minEdu && state.stats.pop >= nextEra.minPop) ? ` 🎓<${nextEra.minEdu}%` : '';
-    const eraText = state.eraProgress > 0
-      ? `${eraObj.roman} • ${eraObj.name} (${state.eraProgress}%${eduHint})`
-      : `${eraObj.roman} • ${eraObj.name}`;
-    document.getElementById('uiEra').textContent = eraText;
-    const eduEl = document.getElementById('uiEdu');
-    eduEl.textContent = `🎓 ${state.stats.edu}%`;
-    eduEl.classList.toggle('low', state.stats.edu < 45);
-    eduEl.classList.toggle('high', state.stats.edu >= 75);
-    document.getElementById('uiRp').textContent = `🧪 ${state.rp}`;
-    const seasonObj = getSeason(state.month);
-    updateDateClock();
-    const heatEl = document.getElementById('uiHeat');
-    heatEl.classList.toggle('show', seasonObj.id === 'winter');
-    heatEl.textContent = `❄️ ${state.stats.heatUse}/${state.stats.heatGen}`;
-    heatEl.classList.toggle('cold', seasonObj.id === 'winter' && state.stats.heatUse > state.stats.heatGen);
-
-    document.getElementById('rciR').style.height = state.demand.res + '%';
-    document.getElementById('rciC').style.height = state.demand.com + '%';
-    document.getElementById('rciI').style.height = state.demand.ind + '%';
-
-    const spMap = { 0: '⏸', 1: '▶ 1×', 10: '⏩ 10×', 60: '⏭ 60×', 360: '🚀 360×' };
-    document.getElementById('btnSpeed').textContent = spMap[state.speed] || `▶ ${state.speed}×`;
-    document.getElementById('btnNight').textContent = state.night ? '🌙' : '☀️';
-    document.getElementById('btnMute').textContent = soundMuted ? '🔇' : '🔊';
-  }
-
-  function renderDock() {
-    const catTabs = document.getElementById('catTabs');
-    catTabs.innerHTML = '';
-    for (const c of CATS) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cat-tab' + (activeCat === c.id ? ' active' : '');
-      b.textContent = c.label;
-      b.addEventListener('click', () => {
-        activeCat = c.id;
-        activeSub = SUBCATS[c.id] ? SUBCATS[c.id][0].id : 'all';
-        renderDock();
-      });
-      catTabs.appendChild(b);
-    }
-
-    // Sub-tabs for selected category
-    const subWrap = document.getElementById('subTabs');
-    subWrap.innerHTML = '';
-    if (SUBCATS[activeCat]) {
-      for (const sc of SUBCATS[activeCat]) {
-        const sb = document.createElement('button');
-        sb.type = 'button';
-        sb.className = 'sub-tab' + (activeSub === sc.id ? ' active' : '');
-        sb.textContent = sc.label;
-        sb.addEventListener('click', () => {
-          activeSub = sc.id;
-          renderDock();
-        });
-        subWrap.appendChild(sb);
-      }
-    }
-
-    const toolsBar = document.getElementById('toolsBar');
-    toolsBar.innerHTML = '';
-    let list;
-    if (activeCat === 'all') {
-      list = TOOLS;
-    } else {
-      list = TOOLS.filter(t => (t.cat === activeCat && t.sub === activeSub) || t.id === 'inspect' || t.id === 'bulldoze');
-    }
-    const costMult = hasTech('tools') ? 0.85 : 1.0;
-    for (const t of list) {
-      const locked = t.minEra && state.era < t.minEra;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tool-btn' + (activeTool === t.id ? ' active' : '') + (locked ? ' locked' : '');
-      const costText = locked ? `🔒 Ур.${t.minEra}` : (t.cost === 0 ? 'обзор' : '$' + Math.round(t.cost * costMult));
-      const costCls = locked ? 'lock' : (t.cost === 0 ? 'free' : '');
-      btn.innerHTML = `<span class="t-ico">${t.ico}</span><span class="t-name">${t.name}</span><span class="t-cost ${costCls}">${costText}</span>`;
-      btn.addEventListener('click', () => {
-        if (locked) {
-          toast(`Откроется в Эпохе ${ERAS[t.minEra - 1].roman}: ${ERAS[t.minEra - 1].name} (${ERAS[t.minEra - 1].minPop}+ чел.)`, 'warn');
-          sfxError();
-          return;
-        }
-        activeTool = t.id;
-        canvas.className = activeTool === 'inspect' ? '' : (activeTool === 'bulldoze' ? 'mode-bulldoze' : 'mode-build');
-        if (activeTool !== 'inspect') closeInspector();
-        haptic('light');
-        renderDock();
-      });
-      toolsBar.appendChild(btn);
-    }
-  }
-
-  function renderInspector() {
-    if (!selectedTile) return closeInspector();
-    const t = getTile(selectedTile.x, selectedTile.y);
-    if (!t) return closeInspector();
-    const card = document.getElementById('inspectorCard');
-    card.classList.add('open');
-
-    const title = TYPE_NAMES[t.type] || t.type;
-    document.getElementById('inspTitle').textContent = title;
-    const grid = document.getElementById('inspGrid');
-    const isZone = (t.type === 'res' || t.type === 'com' || t.type === 'ind');
-
-    let rows = `<div class="insp-stat"><span>Клетка</span><span>${selectedTile.x}, ${selectedTile.y}</span></div>`;
-    if (t.ore && ORES[t.ore]) {
-      const rObj = ORE_RARITIES[t.oreRarity || 'common'] || ORE_RARITIES.common;
-      const bonus = getOreBonus(t);
-      rows += `<div class="insp-stat"><span>Руда</span><span>${ORES[t.ore].ico} ${ORES[t.ore].name}</span></div>`;
-      rows += `<div class="insp-stat"><span>Редкость</span><span style="color:${rObj.color}">${rObj.stars ? rObj.stars + ' ' : ''}${rObj.label}</span></div>`;
-      rows += `<div class="insp-stat"><span>Бонус заводу</span><span>+$${bonus}/мес</span></div>`;
-      rows += `<div class="insp-stat"><span>Доход шахты</span><span>+$${Math.round(bonus * 1.9)}/мес</span></div>`;
-    }
-    if (isZone) {
-      rows += `<div class="insp-stat"><span>Уровень</span><span>Ур. ${t.level} (∞)</span></div>`;
-      rows += `<div class="insp-stat"><span>Счастье</span><span>${t.happy}%</span></div>`;
-      rows += `<div class="insp-stat"><span>Дорога</span><span>${t.hasRoad ? '✅ Да' : '❌ Нет'}</span></div>`;
-      rows += `<div class="insp-stat"><span>Свет</span><span>${t.hasPower ? '⚡ Ок' : '❌ Нет'}</span></div>`;
-      rows += `<div class="insp-stat"><span>Вода</span><span>${t.hasWater ? '💧 Ок' : '❌ Нет'}</span></div>`;
-    } else if (TOOL_MAP[t.type]) {
-      const def = TOOL_MAP[t.type];
-      if (def.genPower) rows += `<div class="insp-stat"><span>Выработка</span><span>+${def.genPower}⚡</span></div>`;
-      if (def.genWater) rows += `<div class="insp-stat"><span>Выработка</span><span>+${def.genWater}💧</span></div>`;
-      if (def.genHeat) rows += `<div class="insp-stat"><span>Обогрев</span><span>+${def.genHeat}🔥</span></div>`;
-      if (def.upkeep) rows += `<div class="insp-stat"><span>Содержание</span><span>-$${def.upkeep}/мес</span></div>`;
-      if (def.happyBonus) rows += `<div class="insp-stat"><span>Бонус счастья</span><span>+${def.happyBonus}%</span></div>`;
-      if (def.eduCap) rows += `<div class="insp-stat"><span>Образование</span><span>+${def.eduCap} чел.</span></div>`;
-      if (def.rpGen) rows += `<div class="insp-stat"><span>Наука (RP)</span><span>+${def.rpGen}/мес</span></div>`;
-    }
-    grid.innerHTML = rows;
-
-    const fireIdx = state.fires.findIndex(f => f.x === selectedTile.x && f.y === selectedTile.y);
-    const upBtn = document.getElementById('inspUpgrade');
-    if (fireIdx >= 0) {
-      upBtn.style.display = 'block';
-      const extCost = hasTech('drill') ? 20 : 40;
-      upBtn.disabled = state.cash < extCost;
-      upBtn.className = 'insp-btn extinguish';
-      upBtn.textContent = `🚒 Потушить ($${extCost})`;
-    } else {
-      const upCost = Math.round(120 * Math.pow(1.42, t.level));
-      upBtn.className = 'insp-btn upgrade';
-      upBtn.style.display = isZone ? 'block' : 'none';
-      upBtn.disabled = !isZone || state.cash < upCost;
-      upBtn.textContent = `⬆ Ур.${t.level + 1} ($${upCost})`;
-    }
-  }
-
-  function closeInspector() {
-    selectedTile = null;
-    document.getElementById('inspectorCard').classList.remove('open');
-  }
-
-  function toast(msg, kind = '') {
-    const wrap = document.getElementById('toastWrap');
-    const el = document.createElement('div');
-    el.className = 'toast ' + kind;
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), 2400);
-  }
-
-  // --- Button Bindings ---
-  function updateDateClock() {
-    const seasonObj = getSeason(state.month);
-    const totalSec = Math.floor(state.dayProg * 3600);
-    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
-    const ss = String(totalSec % 60).padStart(2, '0');
-    const textEl = document.getElementById('uiDateText');
-    if (textEl) textEl.textContent = `${seasonObj.ico} ${MONTHS[state.month]} ${state.year} • ${mm}:${ss}`;
-    const barEl = document.getElementById('uiDateProg');
-    if (barEl) barEl.style.width = `${Math.min(100, (state.dayProg * 100)).toFixed(2)}%`;
-  }
-
-  document.getElementById('btnSpeed').addEventListener('click', () => {
-    const speeds = [0, 1, 10, 60, 360];
-    const idx = speeds.indexOf(state.speed);
-    state.speed = speeds[(idx + 1) % speeds.length];
-    haptic('light');
-    updateHUD();
-    const hints = { 0: 'Пауза', 1: '1× (1 час = 1 мес.)', 10: '10× (6 мин = 1 мес.)', 60: '60× (1 мин = 1 мес.)', 360: '360× (10 сек = 1 мес.)' };
-    toast(`Скорость: ${hints[state.speed]}`, 'ok');
-  });
-
-  document.getElementById('btnNight').addEventListener('click', () => {
-    state.night = !state.night;
-    haptic('light');
-    updateHUD();
-  });
-
-  document.getElementById('btnOverlay').addEventListener('click', () => {
-    const order = ['normal', 'utility', 'happy'];
-    const names = { normal: 'Обычный', utility: 'Коммуникации (⚡/💧/🛣)', happy: 'Счастье жителей' };
-    state.overlay = order[(order.indexOf(state.overlay) + 1) % order.length];
-    const tag = document.getElementById('overlayTag');
-    tag.textContent = `Слой: ${names[state.overlay]}`;
-    tag.classList.toggle('show', state.overlay !== 'normal');
-    document.getElementById('btnOverlay').classList.toggle('active', state.overlay !== 'normal');
-    haptic('light');
-  });
-
-  document.getElementById('btnMute').addEventListener('click', () => {
-    soundMuted = !soundMuted;
-    if (soundMuted) {
-      stopMusic();
-    } else {
-      ensureAudio();
-      startOrSwitchMusic(getSeason(state.month).id, true);
-    }
-    updateHUD();
-  });
-
-  function applyOrientation(mode, silent = false) {
-    state.orient = mode;
-    const appEl = document.getElementById('app');
-    appEl.classList.remove('orient-portrait', 'orient-landscape');
-    document.body.classList.remove('orient-frame');
-    if (mode === 'portrait') {
-      appEl.classList.add('orient-portrait');
-      document.body.classList.add('orient-frame');
-      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
-    } else if (mode === 'landscape') {
-      appEl.classList.add('orient-landscape');
-      document.body.classList.add('orient-frame');
-      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-    } else {
-      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-    }
-    const labels = { auto: '↻', portrait: '📱', landscape: '🖥' };
-    document.getElementById('btnOrient').textContent = labels[mode] || '↻';
-    resizeCanvas(); centerCamera(); setTimeout(() => { resizeCanvas(); centerCamera(); }, 280);
-    if (!silent) {
-      const names = { auto: 'Авто', portrait: 'Портрет (9:16)', landscape: 'Альбом (16:9)' };
-      toast(`Ориентация: ${names[mode]}`, 'ok');
-      haptic('light');
-    }
-  }
-
-  document.getElementById('btnOrient').addEventListener('click', () => {
-    const order = ['auto', 'portrait', 'landscape'];
-    const next = order[(order.indexOf(state.orient) + 1) % order.length];
-    applyOrientation(next, false);
-  });
-
-  document.getElementById('btnZoomIn').addEventListener('click', () => {
-    cam.zoom = clamp(cam.zoom * 1.18, 0.45, 2.2);
-  });
-  document.getElementById('btnZoomOut').addEventListener('click', () => {
-    cam.zoom = clamp(cam.zoom / 1.18, 0.45, 2.2);
-  });
-  document.getElementById('btnCenter').addEventListener('click', centerCamera);
-
-  document.getElementById('inspClose').addEventListener('click', closeInspector);
-  document.getElementById('inspUpgrade').addEventListener('click', () => {
-    if (!selectedTile) return;
-    const fireIdx = state.fires.findIndex(f => f.x === selectedTile.x && f.y === selectedTile.y);
-    if (fireIdx >= 0) {
-      const extCost = hasTech('drill') ? 20 : 40;
-      if (state.cash < extCost) { toast(`Нужно $${extCost} для тушения`, 'warn'); return; }
-      state.cash -= extCost;
-      state.fires.splice(fireIdx, 1);
-      addBurst(selectedTile.x, selectedTile.y, '#7dd3fc');
-      toast('Пожар потушен!', 'ok');
-      haptic('success');
-      updateHUD();
-      updateAlertBanner();
-      renderInspector();
-      return;
-    }
-    const t = getTile(selectedTile.x, selectedTile.y);
-    if (!t || (t.type !== 'res' && t.type !== 'com' && t.type !== 'ind')) return;
-    const cost = Math.round(120 * Math.pow(1.42, t.level));
-    if (state.cash < cost) { toast('Недостаточно денег', 'warn'); return; }
-    state.cash -= cost;
-    t.level++;
-    addBurst(selectedTile.x, selectedTile.y, '#fef08a');
-    sfxLevelUp();
-    haptic('success');
-    recalcCity();
-    updateHUD();
-    renderInspector();
-  });
-  document.getElementById('inspDemolish').addEventListener('click', () => {
-    if (!selectedTile) return;
-    const prev = activeTool;
-    activeTool = 'bulldoze';
-    applyTool(selectedTile.x, selectedTile.y, false);
-    activeTool = prev;
-    closeInspector();
-  });
-
-  // Leaderboard Modal
-  const boardModal = document.getElementById('boardModal');
-  function renderBoard() {
-    const myName = (tg && tg.initDataUnsafe?.user?.first_name) ? tg.initDataUnsafe.user.first_name : 'Вы';
-    const entries = [
-      ...RIVAL_CITIES.map(c => ({ ...c, me: false })),
-      { name: state.cityName, owner: myName, era: state.era, pop: state.stats.pop, edu: state.stats.edu, me: true }
-    ];
-    entries.sort((a, b) => b.pop - a.pop);
-    const list = document.getElementById('lbList');
-    list.innerHTML = '';
-    let myRank = entries.length;
-    entries.forEach((e, idx) => {
-      if (e.me) myRank = idx + 1;
-      const row = document.createElement('div');
-      row.className = 'lb-row' + (e.me ? ' me' : '');
-      const eraRoman = getEraInfo(Math.max(1, e.era)).roman;
-      row.innerHTML = `
-        <div class="lb-rank">#${idx + 1}</div>
-        <div>
-          <div class="lb-name">${e.name}${e.me ? ' (Вы)' : ''}</div>
-          <div class="lb-sub">${e.owner} • Эпоха ${eraRoman}</div>
-        </div>
-        <div class="lb-edu">🎓 ${e.edu}%</div>
-        <div class="lb-pop">👥 ${e.pop}</div>
-      `;
-      list.appendChild(row);
-    });
-    document.getElementById('lbRankBadge').textContent = `Место #${myRank} из ${entries.length}`;
-  }
-
-  document.getElementById('btnBoard').addEventListener('click', () => {
-    renderBoard();
-    boardModal.classList.add('open');
-  });
-  document.getElementById('btnCloseBoard').addEventListener('click', () => boardModal.classList.remove('open'));
-  boardModal.addEventListener('click', (e) => { if (e.target === boardModal) boardModal.classList.remove('open'); });
-
-  // Tech Tree Modal
-  const techModal = document.getElementById('techModal');
-  function renderTechTree() {
-    document.getElementById('techRpBadge').textContent = `🧪 ${state.rp} RP (+${state.stats.rpRate}/мес • 🎓 ${state.stats.edu}% → ${state.stats.eduMult}×)`;
-    const container = document.getElementById('techTreeContent');
-    container.innerHTML = '';
-    for (const track of TECH_TRACKS) {
-      const div = document.createElement('div');
-      div.className = 'tech-track';
-      div.innerHTML = `<div class="tech-track-title">${track.title}</div>`;
-      const row = document.createElement('div');
-      row.className = 'tech-row';
-      for (const n of track.nodes) {
-        const done = hasTech(n.id);
-        const reqMet = !n.req || hasTech(n.req);
-        const canBuy = !done && reqMet && state.rp >= n.cost;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tech-node ' + (done ? 'done' : (reqMet ? 'avail' : 'locked'));
-        btn.innerHTML = `<div class="tn-head">${n.ico} ${n.name}</div><div class="tn-desc">${n.desc}</div><div class="tn-cost">${done ? '✓ Изучено' : (reqMet ? `🧪 ${n.cost} RP` : '🔒 Пред. шаг')}</div>`;
-        btn.addEventListener('click', () => {
-          if (done) return;
-          if (!reqMet) { toast('Сначала изучите предыдущее исследование', 'warn'); return; }
-          if (state.rp < n.cost) { toast(`Нужно ${n.cost} очков науки (RP)`, 'warn'); sfxError(); return; }
-          state.rp -= n.cost;
-          state.techs.push(n.id);
-          sfxLevelUp();
-          haptic('success');
-          toast(`🧬 Изучено: ${n.name}!`, 'ok');
-          recalcCity();
-          updateHUD();
-          renderDock();
-          renderTechTree();
-          saveGame(true);
-        });
-        row.appendChild(btn);
-      }
-      div.appendChild(row);
-      container.appendChild(div);
-    }
-
-    // Repeatable Infinite Tech Track (∞)
-    const infDiv = document.createElement('div');
-    infDiv.className = 'tech-track';
-    infDiv.innerHTML = `<div class="tech-track-title">∞ Бесконечная эволюция</div>`;
-    const infRow = document.createElement('div');
-    infRow.className = 'tech-row';
-    const infDefs = [
-      { key: 'econ', ico: '💹', name: 'Мега-рынок',    desc: '+5% доход/ур.' },
-      { key: 'util', ico: '🔋', name: 'Сверх-сети',    desc: '+10% ресурсы/ур.' },
-      { key: 'sci',  ico: '⚛️', name: 'Квантовая наука',desc: '+8% RP/ур.' }
-    ];
-    for (const d of infDefs) {
-      const lvl = (state.infTech && state.infTech[d.key]) || 0;
-      const cost = Math.round(20 * Math.pow(1.55, lvl));
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tech-node avail';
-      btn.innerHTML = `<div class="tn-head">${d.ico} ${d.name} (${lvl})</div><div class="tn-desc">${d.desc}</div><div class="tn-cost">🧪 ${cost} RP</div>`;
-      btn.addEventListener('click', () => {
-        if (state.rp < cost) { toast(`Нужно ${cost} RP`, 'warn'); sfxError(); return; }
-        state.rp -= cost;
-        state.infTech[d.key] = lvl + 1;
-        sfxLevelUp();
-        haptic('success');
-        toast(`∞ ${d.name} → Ур. ${lvl + 1}!`, 'ok');
-        recalcCity();
-        updateHUD();
-        renderTechTree();
-        saveGame(true);
-      });
-      infRow.appendChild(btn);
-    }
-    infDiv.appendChild(infRow);
-    container.appendChild(infDiv);
-  }
-
-  document.getElementById('btnTech').addEventListener('click', () => {
-    renderTechTree();
-    techModal.classList.add('open');
-  });
-  document.getElementById('btnCloseTech').addEventListener('click', () => techModal.classList.remove('open'));
-  techModal.addEventListener('click', (e) => { if (e.target === techModal) techModal.classList.remove('open'); });
-
-  // Modal
-  const menuModal = document.getElementById('menuModal');
-  document.getElementById('btnMenu').addEventListener('click', () => {
-    document.getElementById('cityNameInput').value = state.cityName;
-    document.getElementById('taxSlider').value = state.taxRate;
-    document.getElementById('taxVal').textContent = state.taxRate + '%';
-    document.querySelectorAll('#diffRow .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === state.difficulty));
-    document.getElementById('btnGrant').textContent = state.difficulty === 'hard' ? '🏦 Заём +$800 (5%)' : `🎁 Грант +$${(DIFFS[state.difficulty] || DIFFS.normal).grantAmt}`;
-    document.getElementById('modalCityTitle').textContent = `🏙 ${state.cityName}`;
-    document.getElementById('tgStatusBadge').textContent = inTelegram
-      ? `✈️ Подключено к Telegram (${tg.initDataUnsafe?.user?.first_name || 'игрок'})`
-      : '🌐 Превью-режим (Telegram SDK готов к запуску)';
-    menuModal.classList.add('open');
-  });
-
-  document.getElementById('btnCloseModal').addEventListener('click', () => {
-    const val = document.getElementById('cityNameInput').value.trim();
-    if (val) state.cityName = val;
-    menuModal.classList.remove('open');
-    saveGame(true);
-  });
-
-  menuModal.addEventListener('click', (e) => {
-    if (e.target === menuModal) menuModal.classList.remove('open');
-  });
-
-  document.getElementById('btnSave').addEventListener('click', () => {
-    const val = document.getElementById('cityNameInput').value.trim();
-    if (val) state.cityName = val;
-    saveGame(false);
-  });
-
-  document.getElementById('alertBanner').addEventListener('click', () => {
-    if (state.fires.length > 0) {
-      const f = state.fires[0];
-      selectedTile = { x: f.x, y: f.y };
-      renderInspector();
-    }
-  });
-
-  document.querySelectorAll('#diffRow .diff-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.difficulty = btn.dataset.diff;
-      document.querySelectorAll('#diffRow .diff-btn').forEach(b => b.classList.toggle('active', b === btn));
-      recalcCity();
-      updateHUD();
-      toast(`Сложность: ${DIFFS[state.difficulty].label}`, 'ok');
-      haptic('light');
-    });
-  });
-
-  const taxSlider = document.getElementById('taxSlider');
-  taxSlider.addEventListener('input', () => {
-    state.taxRate = parseInt(taxSlider.value, 10);
-    document.getElementById('taxVal').textContent = state.taxRate + '%';
-    recalcCity();
-    updateHUD();
-  });
-
-  document.getElementById('btnGrant').addEventListener('click', () => {
-    const diff = DIFFS[state.difficulty] || DIFFS.normal;
-    if (state.difficulty === 'hard') {
-      state.cash += 800;
-      state.debt += 800;
-      toast('Взят заём +$800 (+5% в мес. к расходам)', 'warn');
-    } else {
-      state.cash += diff.grantAmt;
-      toast(`Получен грант +$${diff.grantAmt}!`, 'ok');
-    }
-    sfxLevelUp();
-    haptic('success');
-    recalcCity();
-    updateHUD();
-  });
-
-  document.getElementById('btnExport').addEventListener('click', () => {
-    const json = JSON.stringify({ cityName: state.cityName, cash: state.cash, pop: state.stats.pop, year: state.year, month: state.month });
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(json).then(() => toast('Сводка JSON скопирована', 'ok')).catch(() => fallbackCopy(json));
-    } else {
-      fallbackCopy(json);
-    }
-  });
-
-  function fallbackCopy(text) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      toast('Сводка JSON скопирована', 'ok');
-    } catch (e) {
-      toast('Не удалось скопировать', 'warn');
-    }
-  }
-
-  document.getElementById('btnReset').addEventListener('click', () => {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    generateNewCity(document.getElementById('cityNameInput').value.trim() || 'Славянск');
-    menuModal.classList.remove('open');
-    toast('Новый город создан!', 'ok');
-    haptic('medium');
-  });
-
-  // --- Boot ---
-  window.addEventListener('load', () => {
-    resizeCanvas();
-    if (!loadGame()) {
-      generateNewCity('Славянск');
-    }
-    canvas.className = 'mode-build';
-    renderDock();
-    startSimLoop();
-    requestAnimationFrame(render);
-  });
-})();
-</script>
-</body>
-</html>
+            gCol = state.night ? (checker ? '#8fa1b5' : '#
